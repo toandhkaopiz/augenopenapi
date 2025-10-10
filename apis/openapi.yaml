@@ -1,806 +1,890 @@
-openapi: 3.0.2
+openapi: "3.1.0"
 info:
-  title: Swagger Petstore - OpenAPI 3.0
-  description: |-
-    This is a sample Pet Store Server based on the OpenAPI 3.0 specification.  You can find out more about
-    Swagger at [http://swagger.io](http://swagger.io). In the third iteration of the pet store, we've switched to the design first approach!
-    You can now help us improve the API whether it's by making changes to the definition itself or to the code.
-    That way, with time, we can improve the API in general, and expose some of the new features in OAS3.
+  title: Multi Currency Pricing (MCP) Service
+  version: "1.0"
+  description: |
+    API for Multi Currency Pricing (MCP) service that enables dynamic currency conversion
+    and pricing configurations for payment processing. Provides endpoints for:
+    - Retrieving supported currencies and services
+    - Managing platform/merchant configurations
+    - Generating pricing tokens for transactions
+    
+    The service UI and general flow for its usage is described in the links below
+      - [Figma Checkout](https://www.figma.com/design/lupOltJLkrTaM52hWBW8DI/EC-form?node-id=258-3494)
+      - [Figma Merchant Console](https://www.figma.com/design/RVnuXhsiAdhDRNSaL7OFyZ/UnivaPay-consoles?node-id=988-26346&p=f&t=x32TGffREETHFUWW-0)
 
-    Some useful links:
-    - [The Pet Store repository](https://github.com/swagger-api/swagger-petstore)
-    - [The source API definition for the Pet Store](https://github.com/swagger-api/swagger-petstore/blob/master/src/main/resources/openapi.yaml)
-  termsOfService: http://swagger.io/terms/
-  contact:
-    email: apiteam@swagger.io
-  license:
-    name: Apache 2.0
-    url: http://www.apache.org/licenses/LICENSE-2.0.html
-  version: 1.0.19
-externalDocs:
-  description: Find out more about Swagger
-  url: http://swagger.io
-servers:
-  - url: /api/v3
-tags:
-  - name: pet
-    description: Everything about your Pets
-    externalDocs:
-      description: Find out more
-      url: http://swagger.io
-  - name: store
-    description: Access to Petstore orders
-    externalDocs:
-      description: Find out more about our store
-      url: http://swagger.io
-  - name: user
-    description: Operations about user
 paths:
-  /pet:
-    put:
+  /merchants/{merchant-id}/{payment-method}/{gateway}/{source-currency}/supported-currencies:
+    get:
+      description: |
+        Returns all target currencies supported for conversion from a specified source currency
+        through a specific payment method and gateway combination for a merchant.
+        Response is non-paginated and lists all available target currencies.
       tags:
-        - pet
-      summary: Update an existing pet
-      description: Update an existing pet by Id
-      operationId: updatePet
-      requestBody:
-        description: Update an existent pet in the store
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/Pet"
-          application/xml:
-            schema:
-              $ref: "#/components/schemas/Pet"
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: "#/components/schemas/Pet"
-        required: true
+        - configuration
+      parameters:
+        - name: merchant-id
+          in: path
+          description: Unique identifier of the merchant
+          required: true
+          schema:
+            $ref: "#/components/schemas/MerchantId"
+        - name: payment-method
+          in: path
+          description: Payment method type (e.g., card)
+          required: true
+          schema:
+            $ref: "#/components/schemas/PaymentMethod"
+        - name: gateway
+          in: path
+          description: Payment gateway provider (e.g., worldpay)
+          required: true
+          schema:
+            $ref: "#/components/schemas/Gateway"
+        - name: source-currency
+          in: path
+          description: Original transaction currency (ISO 4217 code)
+          required: true
+          schema:
+            $ref: "#/components/schemas/SourceCurrency"
       responses:
         "200":
           description: Successful operation
           content:
-            application/xml:
-              schema:
-                $ref: "#/components/schemas/Pet"
             application/json:
               schema:
-                $ref: "#/components/schemas/Pet"
-        "400":
-          description: Invalid ID supplied
-        "404":
-          description: Pet not found
-        "405":
-          description: Validation exception
-      security:
-        - petstore_auth:
-            - write:pets
-            - read:pets
-    post:
+                $ref: "#/components/schemas/SupportedCurrenciesList"
+
+  /platforms/{platform-id}/supported-services:
+    get:
+      description: |
+        Returns all payment services supported by the MCP service for a platform.
+        Used to dynamically render configuration UIs without frontend hardcoding.
+        Response is non-paginated.
       tags:
-        - pet
-      summary: Add a new pet to the store
-      description: Add a new pet to the store
-      operationId: addPet
-      requestBody:
-        description: Create a new pet in the store
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/Pet"
-          application/xml:
-            schema:
-              $ref: "#/components/schemas/Pet"
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: "#/components/schemas/Pet"
-        required: true
+        - configuration
+      parameters:
+        - name: platform-id
+          in: path
+          description: Unique identifier of the platform
+          required: true
+          schema:
+            $ref: "#/components/schemas/PlatformId"
       responses:
         "200":
           description: Successful operation
           content:
-            application/xml:
-              schema:
-                $ref: "#/components/schemas/Pet"
             application/json:
               schema:
-                $ref: "#/components/schemas/Pet"
-        "405":
-          description: Invalid input
-      security:
-        - petstore_auth:
-            - write:pets
-            - read:pets
-  /pet/findByStatus:
+                $ref: "#/components/schemas/SupportServicesList"
+
+  /platforms/{platform-id}/{payment-method}/{gateway}/{source-currency}/supported-currencies:
     get:
-      tags:
-        - pet
-      summary: Finds Pets by status
-      description: Multiple status values can be provided with comma separated strings
-      operationId: findPetsByStatus
+      description: |
+        Returns all target currencies supported for conversion from a specified source currency
+        through a specific payment method and gateway combination at the platform level.
+        Response is non-paginated.
       parameters:
-        - name: status
-          in: query
-          description: Status values that need to be considered for filter
-          required: false
-          explode: true
-          schema:
-            type: string
-            default: available
-            enum:
-              - available
-              - pending
-              - sold
-      responses:
-        "200":
-          description: successful operation
-          content:
-            application/xml:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/Pet"
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/Pet"
-        "400":
-          description: Invalid status value
-      security:
-        - petstore_auth:
-            - write:pets
-            - read:pets
-  /pet/findByTags:
-    get:
-      tags:
-        - pet
-      summary: Finds Pets by tags
-      description:
-        "Multiple tags can be provided with comma separated strings. Use\
-        \ tag1, tag2, tag3 for testing."
-      operationId: findPetsByTags
-      parameters:
-        - name: tags
-          in: query
-          description: Tags to filter by
-          required: false
-          explode: true
-          schema:
-            type: array
-            items:
-              type: string
-      responses:
-        "200":
-          description: successful operation
-          content:
-            application/xml:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/Pet"
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/Pet"
-        "400":
-          description: Invalid tag value
-      security:
-        - petstore_auth:
-            - write:pets
-            - read:pets
-  /pet/{petId}:
-    get:
-      tags:
-        - pet
-      summary: Find pet by ID
-      description: Returns a single pet
-      operationId: getPetById
-      parameters:
-        - name: petId
+        - name: platform-id
           in: path
-          description: ID of pet to return
+          description: Unique identifier of the platform
           required: true
           schema:
-            type: integer
-            format: int64
+            $ref: "#/components/schemas/PlatformId"
+        - name: payment-method
+          in: path
+          description: Payment method type (e.g., card)
+          required: true
+          schema:
+            $ref: "#/components/schemas/PaymentMethod"
+        - name: gateway
+          in: path
+          description: Payment gateway provider (e.g., worldpay)
+          required: true
+          schema:
+            $ref: "#/components/schemas/Gateway"
+        - name: source-currency
+          in: path
+          description: Original transaction currency (ISO 4217 code)
+          required: true
+          schema:
+            $ref: "#/components/schemas/SourceCurrency"
+      tags:
+        - configuration
       responses:
         "200":
-          description: successful operation
+          description: Successful operation
           content:
-            application/xml:
-              schema:
-                $ref: "#/components/schemas/Pet"
             application/json:
               schema:
-                $ref: "#/components/schemas/Pet"
-        "400":
-          description: Invalid ID supplied
-        "404":
-          description: Pet not found
-      security:
-        - api_key: []
-        - petstore_auth:
-            - write:pets
-            - read:pets
+                $ref: "#/components/schemas/SupportedCurrenciesList"
+
+  /platforms/{platform-id}/configurations:
+    get:
+      description: |
+        Returns all currency configurations for a platform, including disabled services.
+        Empty configurations are returned for unsupported services. Role-based response
+        (admins see fee details, merchants see simplified view).
+      parameters:
+        - name: platform-id
+          in: path
+          description: Unique identifier of the platform
+          required: true
+          schema:
+            $ref: "#/components/schemas/PlatformId"
+      tags:
+        - configuration
+      responses:
+        "200":
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlatformCurrencyConfigurationList"
+              examples:
+                PlatformCurrencyConfigurationListAdmin:
+                  $ref: "#/components/examples/PlatformCurrencyConfigurationListAdmin"
+                PlatformCurrencyConfigurationListMerchant:
+                  $ref: "#/components/examples/PlatformCurrencyConfigurationListMerchant"
+
+  /merchants/{merchant-id}/{payment-method}/{source-currency}/{target-currency}/pricings:
     post:
+      summary: Generate pricing tokens for payment processing
+      description: |
+        Creates JWT tokens for multi-currency payments by calculating converted amounts
+        using gateway exchange rates plus configured markups. Returns tokens for all 
+        available brands matching the payment route. Consumers should use the first valid token.
       tags:
-        - pet
-      summary: Updates a pet in the store with form data
-      description: ""
-      operationId: updatePetWithForm
+        - pricing
       parameters:
-        - name: petId
+        - name: merchant-id
           in: path
-          description: ID of pet that needs to be updated
+          description: Unique identifier of the merchant
           required: true
           schema:
-            type: integer
-            format: int64
-        - name: name
-          in: query
-          description: Name of pet that needs to be updated
-          schema:
-            type: string
-        - name: status
-          in: query
-          description: Status of pet that needs to be updated
-          schema:
-            type: string
-      responses:
-        "405":
-          description: Invalid input
-      security:
-        - petstore_auth:
-            - write:pets
-            - read:pets
-    delete:
-      tags:
-        - pet
-      summary: Deletes a pet
-      description: ""
-      operationId: deletePet
-      parameters:
-        - name: api_key
-          in: header
-          description: ""
-          required: false
-          schema:
-            type: string
-        - name: petId
+            $ref: "#/components/schemas/MerchantId"
+        - name: payment-method
           in: path
-          description: Pet id to delete
+          description: Payment method type (e.g., card)
           required: true
           schema:
-            type: integer
-            format: int64
-      responses:
-        "400":
-          description: Invalid pet value
-      security:
-        - petstore_auth:
-            - write:pets
-            - read:pets
-  /pet/{petId}/uploadImage:
-    post:
-      tags:
-        - pet
-      summary: uploads an image
-      description: ""
-      operationId: uploadFile
-      parameters:
-        - name: petId
+            $ref: "#/components/schemas/PaymentMethod"
+        - name: source-currency
           in: path
-          description: ID of pet to update
+          description: Original transaction currency
           required: true
           schema:
-            type: integer
-            format: int64
-        - name: additionalMetadata
-          in: query
-          description: Additional Metadata
-          required: false
+            $ref: "#/components/schemas/SourceCurrency"
+        - name: target-currency
+          in: path
+          description: Target settlement currency
+          required: true
           schema:
-            type: string
+            $ref: "#/components/schemas/Currency"
       requestBody:
+        description: Transaction amount details
+        required: true
         content:
-          application/octet-stream:
+          application/json:
             schema:
-              type: string
-              format: binary
-      responses:
-        "200":
-          description: successful operation
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ApiResponse"
-      security:
-        - petstore_auth:
-            - write:pets
-            - read:pets
-  /store/inventory:
-    get:
-      tags:
-        - store
-      summary: Returns pet inventories by status
-      description: Returns a map of status codes to quantities
-      operationId: getInventory
-      responses:
-        "200":
-          description: successful operation
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties:
+              type: object
+              properties:
+                amount:
                   type: integer
-                  format: int32
-      security:
-        - api_key: []
-  /store/order:
-    post:
-      tags:
-        - store
-      summary: Place an order for a pet
-      description: Place a new order in the store
-      operationId: placeOrder
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/Order"
-          application/xml:
-            schema:
-              $ref: "#/components/schemas/Order"
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: "#/components/schemas/Order"
-      responses:
-        "200":
-          description: successful operation
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Order"
-        "405":
-          description: Invalid input
-  /store/order/{orderId}:
-    get:
-      tags:
-        - store
-      summary: Find purchase order by ID
-      description:
-        For valid response try integer IDs with value <= 5 or > 10. Other
-        values will generate exceptions.
-      operationId: getOrderById
-      parameters:
-        - name: orderId
-          in: path
-          description: ID of order that needs to be fetched
-          required: true
-          schema:
-            type: integer
-            format: int64
-      responses:
-        "200":
-          description: successful operation
-          content:
-            application/xml:
-              schema:
-                $ref: "#/components/schemas/Order"
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Order"
-        "400":
-          description: Invalid ID supplied
-        "404":
-          description: Order not found
-    delete:
-      tags:
-        - store
-      summary: Delete purchase order by ID
-      description:
-        For valid response try integer IDs with value < 1000. Anything
-        above 1000 or nonintegers will generate API errors
-      operationId: deleteOrder
-      parameters:
-        - name: orderId
-          in: path
-          description: ID of the order that needs to be deleted
-          required: true
-          schema:
-            type: integer
-            format: int64
-      responses:
-        "400":
-          description: Invalid ID supplied
-        "404":
-          description: Order not found
-  /user:
-    post:
-      tags:
-        - user
-      summary: Create user
-      description: This can only be done by the logged in user.
-      operationId: createUser
-      requestBody:
-        description: Created user object
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/User"
-          application/xml:
-            schema:
-              $ref: "#/components/schemas/User"
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: "#/components/schemas/User"
-      responses:
-        default:
-          description: successful operation
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/User"
-            application/xml:
-              schema:
-                $ref: "#/components/schemas/User"
-  /user/createWithList:
-    post:
-      tags:
-        - user
-      summary: Creates list of users with given input array
-      description: Creates list of users with given input array
-      operationId: createUsersWithListInput
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: array
-              items:
-                $ref: "#/components/schemas/User"
+                  description: Amount in minor units (e.g., cents)
+                  example: 10000
+
       responses:
         "200":
           description: Successful operation
           content:
-            application/xml:
-              schema:
-                $ref: "#/components/schemas/User"
             application/json:
               schema:
-                $ref: "#/components/schemas/User"
-        default:
-          description: successful operation
-  /user/login:
-    get:
+                $ref: "#/components/schemas/PricingList"
+
+  /merchants/{merchant-id}/pricings/{jti}/refunds:
+    post:
+
+      summary: Generate pricing tokens for refund processing
+      description: |
+        Creates JWT tokens when refunding multi-currency payments by calculating converted amounts, using the source currency and amount from the original JWT Pricing Token
       tags:
-        - user
-      summary: Logs user into the system
-      description: ""
-      operationId: loginUser
+        - pricing
       parameters:
-        - name: username
-          in: query
-          description: The user name for login
-          required: false
-          schema:
-            type: string
-        - name: password
-          in: query
-          description: The password for login in clear text
-          required: false
-          schema:
-            type: string
-      responses:
-        "200":
-          description: successful operation
-          headers:
-            X-Rate-Limit:
-              description: calls per hour allowed by the user
-              schema:
-                type: integer
-                format: int32
-            X-Expires-After:
-              description: date in UTC when token expires
-              schema:
-                type: string
-                format: date-time
-          content:
-            application/xml:
-              schema:
-                type: string
-            application/json:
-              schema:
-                type: string
-        "400":
-          description: Invalid username/password supplied
-  /user/logout:
-    get:
-      tags:
-        - user
-      summary: Logs out current logged in user session
-      description: ""
-      operationId: logoutUser
-      parameters: []
-      responses:
-        default:
-          description: successful operation
-  /user/{username}:
-    get:
-      tags:
-        - user
-      summary: Get user by user name
-      description: ""
-      operationId: getUserByName
-      parameters:
-        - name: username
+        - name: merchant-id
           in: path
-          description: "The name that needs to be fetched. Use user1 for testing. "
+          description: Unique identifier of the merchant
           required: true
           schema:
-            type: string
+            $ref: "#/components/schemas/MerchantId"
+        - name: jti
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/PricingJti"
+
       responses:
         "200":
-          description: successful operation
+          description: Successful operation
           content:
-            application/xml:
-              schema:
-                $ref: "#/components/schemas/User"
             application/json:
               schema:
-                $ref: "#/components/schemas/User"
-        "400":
-          description: Invalid username supplied
-        "404":
-          description: User not found
+                $ref: "#/components/schemas/PricingToken"
+
+  /platforms/{platform-id}/configurations/{payment-method}/{gateway}/{source-currency}:
+    get:
+      description: |
+        Returns configuration details for a specific payment method-gateway-currency combination.
+        Returns empty configuration with enabled=false for unconfigured services.
+        Role-based response (admins see fee details).
+      parameters:
+        - name: platform-id
+          in: path
+          description: Unique identifier of the platform
+          required: true
+          schema:
+            $ref: "#/components/schemas/PlatformId"
+        - name: payment-method
+          in: path
+          description: Payment method type (e.g., card)
+          required: true
+          schema:
+            $ref: "#/components/schemas/PaymentMethod"
+        - name: gateway
+          in: path
+          description: Payment gateway provider (e.g., worldpay)
+          required: true
+          schema:
+            $ref: "#/components/schemas/Gateway"
+        - name: source-currency
+          in: path
+          description: Original transaction currency (ISO 4217 code)
+          required: true
+          schema:
+            $ref: "#/components/schemas/SourceCurrency"
+      tags:
+        - configuration
+      responses:
+        "200":
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlatformCurrencyConfiguration"
+              examples:
+                PlatformCurrencyConfigurationAdmin:
+                  $ref: "#/components/examples/PlatformCurrencyConfigurationAdmin"
+                PlatformCurrencyConfigurationMerchant:
+                  $ref: "#/components/examples/PlatformCurrencyConfigurationMerchant"
     put:
-      tags:
-        - user
-      summary: Update user
-      description: This can only be done by the logged in user.
-      operationId: updateUser
+      description: |
+        Creates or updates the entire platform configuration for a specific payment method-gateway-currency combination.
+        Replaces existing configuration. Requires admin privileges.
       parameters:
-        - name: username
+        - name: platform-id
           in: path
-          description: name that needs to be updated
+          description: Unique identifier of the platform
           required: true
           schema:
-            type: string
+            $ref: "#/components/schemas/PlatformId"
+        - name: payment-method
+          in: path
+          description: Payment method type (e.g., card)
+          required: true
+          schema:
+            $ref: "#/components/schemas/PaymentMethod"
+        - name: gateway
+          in: path
+          description: Payment gateway provider (e.g., worldpay)
+          required: true
+          schema:
+            $ref: "#/components/schemas/Gateway"
+        - name: source-currency
+          in: path
+          description: Original transaction currency (ISO 4217 code)
+          required: true
+          schema:
+            $ref: "#/components/schemas/SourceCurrency"
+      tags:
+        - configuration-admin
       requestBody:
-        description: Update an existent user in the store
+        description: Full configuration object to upsert
+        required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/User"
-          application/xml:
-            schema:
-              $ref: "#/components/schemas/User"
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: "#/components/schemas/User"
+              $ref: "#/components/schemas/PlatformCurrencyConfiguration"
       responses:
-        default:
-          description: successful operation
-    delete:
-      tags:
-        - user
-      summary: Delete user
-      description: This can only be done by the logged in user.
-      operationId: deleteUser
+        "200":
+          description: Configuration updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlatformCurrencyConfiguration"
+
+  /merchants/{merchant-id}/configurations:
+    get:
+      description: |
+        Returns all currency configurations for a merchant, including disabled services.
+        Empty configurations are returned for unsupported services. Role-based response
+        (admins see fee details, merchants see simplified view).
       parameters:
-        - name: username
+        - name: merchant-id
           in: path
-          description: The name that needs to be deleted
+          description: Unique identifier of the merchant
           required: true
           schema:
-            type: string
+            $ref: "#/components/schemas/MerchantId"
+      tags:
+        - configuration
       responses:
-        "400":
-          description: Invalid username supplied
-        "404":
-          description: User not found
+        "200":
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MerchantCurrencyConfigurationList"
+              examples:
+                MerchantCurrencyConfigurationListAdmin:
+                  $ref: "#/components/examples/MerchantCurrencyConfigurationListAdmin"
+                MerchantCurrencyConfigurationListMerchant:
+                  $ref: "#/components/examples/MerchantCurrencyConfigurationListMerchant"
+
+  /merchants/{merchant-id}/configurations/{payment-method}/{gateway}/{source-currency}:
+    get:
+      description: |
+        Returns configuration details for a merchant-specific payment method-gateway-currency combination.
+        Returns empty configuration with enabled=false for unconfigured services.
+        Role-based response (admins see fee details).
+      parameters:
+        - name: merchant-id
+          in: path
+          description: Unique identifier of the merchant
+          required: true
+          schema:
+            $ref: "#/components/schemas/MerchantId"
+        - name: payment-method
+          in: path
+          description: Payment method type (e.g., card)
+          required: true
+          schema:
+            $ref: "#/components/schemas/PaymentMethod"
+        - name: gateway
+          in: path
+          description: Payment gateway provider (e.g., worldpay)
+          required: true
+          schema:
+            $ref: "#/components/schemas/Gateway"
+        - name: source-currency
+          in: path
+          description: Original transaction currency (ISO 4217 code)
+          required: true
+          schema:
+            $ref: "#/components/schemas/SourceCurrency"
+      tags:
+        - configuration
+      responses:
+        "200":
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MerchantCurrencyConfiguration"
+              examples:
+                MerchantCurrencyConfigurationAdmin:
+                  $ref: "#/components/examples/MerchantCurrencyConfigurationAdmin"
+                MerchantCurrencyConfigurationMerchant:
+                  $ref: "#/components/examples/MerchantCurrencyConfigurationMerchant"
+    put:
+      description: |
+        Creates or updates the entire merchant configuration for a specific payment method-gateway-currency combination.
+        Replaces existing configuration. Requires admin privileges.
+      parameters:
+        - name: merchant-id
+          in: path
+          description: Unique identifier of the merchant
+          required: true
+          schema:
+            $ref: "#/components/schemas/MerchantId"
+        - name: payment-method
+          in: path
+          description: Payment method type (e.g., card)
+          required: true
+          schema:
+            $ref: "#/components/schemas/PaymentMethod"
+        - name: gateway
+          in: path
+          description: Payment gateway provider (e.g., worldpay)
+          required: true
+          schema:
+            $ref: "#/components/schemas/Gateway"
+        - name: source-currency
+          in: path
+          description: Original transaction currency (ISO 4217 code)
+          required: true
+          schema:
+            $ref: "#/components/schemas/SourceCurrency"
+      tags:
+        - configuration-admin
+      requestBody:
+        description: Full configuration object to upsert
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MerchantCurrencyConfiguration"
+      responses:
+        "200":
+          description: Configuration updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MerchantCurrencyConfiguration"
+
 components:
+  examples:
+    MerchantCurrencyConfigurationAdmin:
+      summary: Merchant Configuration (Admin View)
+      description: Includes sensitive fee configuration details only visible to admins
+      value:
+        enabled: true
+        payment_method: "card"
+        gateway: "worldpay"
+        source_currency: "jpy"
+        supported_currencies:
+          - brand: "visa"
+            currency: "aud"
+            fee_configuration:
+              type: "default"
+
+    MerchantCurrencyConfigurationMerchant:
+      summary: Merchant Configuration (Merchant View)
+      description: Merchant-visible configuration without sensitive fee details
+      value:
+        enabled: true
+        payment_method: "card"
+        gateway: "worldpay"
+        source_currency: "jpy"
+        supported_currencies:
+          - brand: "visa"
+            currency: "aud"
+
+    PlatformCurrencyConfigurationAdmin:
+      summary: Platform Configuration (Admin View)
+      description: Includes sensitive fee configuration details only visible to platform admins
+      value:
+        enabled: true
+        payment_method: "card"
+        gateway: "worldpay"
+        source_currency: "jpy"
+        supported_currencies:
+          - brand: "visa"
+            currency: "aud"
+            fee_configuration:
+              type: "percent"
+              markup_fee: 4
+
+    PlatformCurrencyConfigurationMerchant:
+      summary: Platform Configuration (Merchant View)
+      description: Merchant-visible platform configuration without sensitive details
+      value:
+        enabled: true
+        payment_method: "card"
+        gateway: "worldpay"
+        source_currency: "jpy"
+        supported_currencies:
+          - brand: "visa"
+            currency: "aud"
+
+    PlatformCurrencyConfigurationListAdmin:
+      summary: Platform Configuration List (Admin View)
+      description: Full platform configuration including fee details for all services
+      value:
+        has_more: false
+        items:
+          - enabled: true
+            payment_method: "card"
+            gateway: "worldpay"
+            source_currency: "jpy"
+            supported_currencies:
+              - brand: "visa"
+                currency: "aud"
+                fee_configuration:
+                  type: "percent"
+                  markup_fee: 4
+
+    PlatformCurrencyConfigurationListMerchant:
+      summary: Platform Configuration List (Merchant View)
+      description: Merchant-visible platform configuration list without fee details
+      value:
+        has_more: false
+        items:
+          - enabled: true
+            payment_method: "card"
+            gateway: "worldpay"
+            source_currency: "jpy"
+            supported_currencies:
+              - brand: "visa"
+                currency: "aud"
+
+    MerchantCurrencyConfigurationListAdmin:
+      summary: Merchant Configuration List (Admin View)
+      description: Full merchant configuration including fee details for all services
+      value:
+        has_more: false
+        items:
+          - enabled: true
+            payment_method: "card"
+            gateway: "worldpay"
+            source_currency: "jpy"
+            supported_currencies:
+              - brand: "visa"
+                currency: "aud"
+                fee_configuration:
+                  type: "default"
+
+    MerchantCurrencyConfigurationListMerchant:
+      summary: Merchant Configuration List (Merchant View)
+      description: Merchant's view of their own configuration without sensitive details
+      value:
+        has_more: false
+        items:
+          - enabled: true
+            payment_method: "card"
+            gateway: "worldpay"
+            source_currency: "jpy"
+            supported_currencies:
+              - brand: "visa"
+                currency: "aud"
+
   schemas:
-    Order:
+    PricingList:
       type: object
+      description: List of generated pricing tokens for payment processing
       properties:
-        id:
-          type: integer
-          format: int64
-          example: 10
-        petId:
-          type: integer
-          format: int64
-          example: 198772
-        quantity:
-          type: integer
-          format: int32
-          example: 7
-        shipDate:
-          type: string
-          format: date-time
-        status:
-          type: string
-          description: Order Status
-          example: approved
-          enum:
-            - placed
-            - approved
-            - delivered
-        complete:
+        has_more:
           type: boolean
-      xml:
-        name: order
-    Customer:
-      type: object
-      properties:
-        id:
-          type: integer
-          format: int64
-          example: 100000
-        username:
-          type: string
-          example: fehguy
-        address:
+          description: Always false (no pagination support)
+          example: false
+        items:
           type: array
-          xml:
-            name: addresses
-            wrapped: true
           items:
-            $ref: "#/components/schemas/Address"
-      xml:
-        name: customer
-    Address:
+            $ref: "#/components/schemas/PricingToken"
+
+    PricingToken:
       type: object
+      description: JWT token containing calculated pricing information
       properties:
-        street:
+        pricing_token:
           type: string
-          example: 437 Lytton
-        city:
-          type: string
-          example: Palo Alto
-        state:
-          type: string
-          example: CA
-        zip:
-          type: string
-          example: "94301"
-      xml:
-        name: address
-    Category:
+          format: jwt
+          description: Signed JWT for payment processing
+          example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiIzZmE4NWY2NC01NzE3LTQ1NjItYjNmYy0yYzk2M2Y2NmFmYTYiLCJuYW1lIjoid29ybGRwYXkgLSBsaXZlIC0gY3JlZGl0X2NhcmQgLSB2aXNhIC0ganB5IC0gdXNkIiwiaWF0IjoxNTE2MjM5MDIyLCJwYXltZW50X21ldGhvZCI6ImNhcmQiLCJnYXRld2F5Ijoid29ybGRfcGF5IiwibW9kZSI6ImxpdmUiLCJleHAiOjE1MTYyMzkwMjUsInNvdXJjZV9jdXJyZW5jeSI6ImpweSIsInNvdXJjZV9hbW91bnQiOiIxMDAwMDAiLCJzb3VyY2VfYW1vdW50X2Zvcm1hdHRlZCI6IjEwMDAwMCIsInRhcmdldF9jdXJyZW5jeSI6ImF1ZCIsInRhcmdldF9hbW91bnQiOiI2NzU3MTg4OTg0IiwidGFyZ2V0X2Ftb3VudF9mb3JtYXR0ZWQiOiI2NzQuNzEiLCJleGNoYW5nZV9yYXRlIjoiMC4wMDA2NDk3In0.JtAn0bP6mIBTkjmThEEmVQZ2RVRs3BCbOzKoIMUHSYA"
+        pricing_information:
+          type: object
+          description: Decoded token contents for verification
+          properties:
+            jti:
+              type: string
+              format: uuid
+              example: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+              description: JWT ID (Unique identifier for the token)
+            name:
+              type: string
+              example: "worldpay - live - credit_card - visa - jpy - usd"
+              description: Descriptive name of the payment configuration
+            iat:
+              type: integer
+              format: int64
+              example: 1516239022
+              description: Issued at timestamp (seconds since epoch)
+            payment_method:
+              type: string
+              example: "card"
+              description: Type of payment method used
+            gateway:
+              type: string
+              example: "worldpay"
+              description: Payment gateway provider
+            mode:
+              type: string
+              example: "live"
+              description: Transaction mode (live/test)
+            exp:
+              type: integer
+              format: int64
+              example: 1516239025
+              description: Expiration timestamp (seconds since epoch)
+            source_currency:
+              $ref: "#/components/schemas/SourceCurrency"
+              description: Original currency code (ISO 4217)
+            source_amount:
+              type: string
+              example: "100000"
+              description: Original amount in minor units (as string to preserve precision)
+            source_amount_formatted:
+              type: string
+              example: "100000"
+              description: Human-readable source amount
+            target_currency:
+              $ref: "#/components/schemas/Currency"
+              description: Target currency code (ISO 4217)
+            target_amount:
+              type: string
+              example: "6757188984"
+              description: Converted amount in minor units (as string to preserve precision)
+            target_amount_formatted:
+              type: string
+              example: "674.71"
+              description: Human-readable target amount
+            exchange_rate:
+              type: string
+              example: "0.0006497"
+              description: Exchange rate applied (as string to preserve decimal precision)
+
+    SupportedService:
       type: object
+      description: Payment service supported by the MCP system
       properties:
-        id:
-          type: integer
-          format: int64
-          example: 1
-        name:
-          type: string
-          example: Dogs
-      xml:
-        name: category
-    User:
+        payment_method:
+          $ref: "#/components/schemas/PaymentMethod"
+          description: Type of payment method supported
+        gateway:
+          $ref: "#/components/schemas/Gateway"
+          description: Payment gateway provider
+        source_currency:
+          $ref: "#/components/schemas/SourceCurrency"
+          description: Supported source currency
+
+    SupportServicesList:
       type: object
+      description: List of all services supported by the MCP system
       properties:
-        id:
-          type: integer
-          format: int64
-          example: 10
-        username:
-          type: string
-          example: theUser
-        firstName:
-          type: string
-          example: John
-        lastName:
-          type: string
-          example: James
-        email:
-          type: string
-          example: john@email.com
-        password:
-          type: string
-          example: "12345"
-        phone:
-          type: string
-          example: "12345"
-        userStatus:
-          type: integer
-          description: User Status
-          format: int32
-          example: 1
-      xml:
-        name: user
-    Tag:
-      type: object
-      properties:
-        id:
-          type: integer
-          format: int64
-        name:
-          type: string
-      xml:
-        name: tag
-    Pet:
-      required:
-        - name
-        - photoUrls
-      type: object
-      properties:
-        id:
-          type: integer
-          format: int64
-          example: 10
-        name:
-          type: string
-          example: doggie
-        category:
-          $ref: "#/components/schemas/Category"
-        photoUrls:
+        has_more:
+          type: boolean
+          description: Always false (no pagination support)
+          example: false
+        items:
           type: array
-          xml:
-            wrapped: true
           items:
-            type: string
-            xml:
-              name: photoUrl
-        tags:
-          type: array
-          xml:
-            wrapped: true
-          items:
-            $ref: "#/components/schemas/Tag"
-        status:
-          type: string
-          description: pet status in the store
-          enum:
-            - available
-            - pending
-            - sold
-      xml:
-        name: pet
-    ApiResponse:
+            $ref: "#/components/schemas/SupportedService"
+
+    PlatformId:
+      type: string
+      description: Unique identifier for a platform
+      format: uuid
+      example: "5e9c5d8e-0f8a-4b5c-bf3a-7d7c7d8e9f0a"
+
+    MerchantId:
+      type: string
+      description: Unique identifier for a merchant
+      format: uuid
+      example: "9f0a5e9c-0f8a-4b5c-bf3a-7d7c7d8e5e9c"
+
+    PricingJti:
+      type: string
+      description: Unique identifier for the pricing token
+      format: uuid
+      example: "ac99050c-c366-42d3-9cf1-e60f59d34e9d"
+
+    Gateway:
+      type: string
+      description: Payment gateway providers supported by the system
+      enum:
+        - worldpay
+      example: "worldpay"
+
+    PaymentMethod:
+      type: string
+      description: Supported payment methods
+      enum:
+        - card
+      example: "card"
+
+    SourceCurrency:
+      type: string
+      description: Original transaction currencies supported by gateways
+      enum:
+        - jpy
+      example: "jpy"
+
+    Currency:
+      type: string
+      description: Target settlement currencies for payment processing
+      enum:
+        - aud
+        - cad
+        - eur
+        - gbp
+        - hkd
+        - idr
+        - krw
+        - myr
+        - sdg
+        - thb
+        - twd
+        - usd
+        - php
+      example: "aud"
+
+    Brand:
+      type: string
+      description: Payment card brands supported by the system
+      enum:
+        - visa
+        - master
+        - dinners
+        - jbc
+        - amex
+      example: "visa"
+
+    MarkupFee:
+      type: number
+      description: Markup fee percentage applied to transactions (e.g., 4.0 = 4%)
+      example: 4.0
+
+    PlatformCurrencyFeeConfigurationType:
+      type: string
+      description: Supported fee configuration types at platform level
+      enum:
+        - percent
+        - not_supported
+
+    PercentConfiguration:
       type: object
+      description: Percentage-based fee configuration
       properties:
-        code:
-          type: integer
-          format: int32
         type:
           type: string
-        message:
+          pattern: "percent"
+        markup_fee:
+          description: Markup percentage (visible only to admins)
+          $ref: "#/components/schemas/MarkupFee"
+
+    NotSupportedConfiguration:
+      type: object
+      description: Configuration indicating currency pair is disabled
+      properties:
+        type:
           type: string
-      xml:
-        name: "##default"
-  requestBodies:
-    Pet:
-      description: Pet object that needs to be added to the store
-      content:
-        application/json:
-          schema:
-            $ref: "#/components/schemas/Pet"
-        application/xml:
-          schema:
-            $ref: "#/components/schemas/Pet"
-    UserArray:
-      description: List of user object
-      content:
-        application/json:
-          schema:
-            type: array
-            items:
-              $ref: "#/components/schemas/User"
-  securitySchemes:
-    petstore_auth:
-      type: oauth2
-      flows:
-        implicit:
-          authorizationUrl: https://petstore3.swagger.io/oauth/authorize
-          scopes:
-            write:pets: modify pets in your account
-            read:pets: read your pets
-    api_key:
-      type: apiKey
-      name: api_key
-      in: header
+          pattern: "not_supported"
+
+    DefaultConfiguration:
+      type: object
+      description: Inherits fee configuration from platform settings
+      properties:
+        type:
+          type: string
+          pattern: "default"
+
+    MerchantSupportedCurrencies:
+      type: object
+      description: Merchant-specific supported currency configuration
+      properties:
+        brand:
+          $ref: "#/components/schemas/Brand"
+        currency:
+          $ref: "#/components/schemas/Currency"
+        fee_configuration:
+          type: object
+          oneOf:
+            - $ref: "#/components/schemas/DefaultConfiguration"
+            - $ref: "#/components/schemas/PercentConfiguration"
+            - $ref: "#/components/schemas/NotSupportedConfiguration"
+
+    SupportedCurrencies:
+      type: object
+      description: Platform-level supported currency configuration
+      properties:
+        brand:
+          $ref: "#/components/schemas/Brand"
+        currency:
+          $ref: "#/components/schemas/Currency"
+        fee_configuration:
+          type: object
+          oneOf:
+            - $ref: "#/components/schemas/PercentConfiguration"
+            - $ref: "#/components/schemas/NotSupportedConfiguration"
+
+    EmptyBody:
+      type: object
+      description: Empty request body placeholder
+
+    PlatformCurrencyConfiguration:
+      type: object
+      description: Platform-level currency conversion settings
+      properties:
+        enabled:
+          type: boolean
+          description: Global toggle for MCP support
+          example: true
+        payment_method:
+          $ref: "#/components/schemas/PaymentMethod"
+        gateway:
+          $ref: "#/components/schemas/Gateway"
+        source_currency:
+          $ref: "#/components/schemas/SourceCurrency"
+        supported_currencies:
+          type: array
+          items:
+            $ref: "#/components/schemas/SupportedCurrencies"
+
+    PlatformCurrencyConfigurationList:
+      type: object
+      description: List of platform currency configurations
+      properties:
+        has_more:
+          type: boolean
+          description: Always false (no pagination support)
+          example: false
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/PlatformCurrencyConfiguration"
+
+    MerchantCurrencyConfiguration:
+      type: object
+      description: Merchant-specific currency conversion settings
+      properties:
+        enabled:
+          type: boolean
+          description: Merchant-level toggle for MCP support
+          example: true
+        payment_method:
+          $ref: "#/components/schemas/PaymentMethod"
+        gateway:
+          $ref: "#/components/schemas/Gateway"
+        source_currency:
+          $ref: "#/components/schemas/SourceCurrency"
+        supported_currencies:
+          type: array
+          description: Any missing currency-brand pair is considered disabled
+          items:
+            $ref: "#/components/schemas/MerchantSupportedCurrencies"
+
+    MerchantCurrencyConfigurationList:
+      type: object
+      description: List of merchant currency configurations
+      properties:
+        has_more:
+          type: boolean
+          description: Always false (no pagination support)
+          example: false
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/MerchantCurrencyConfiguration"
+
+    SupportedCurrenciesList:
+      type: object
+      description: List of supported target currencies
+      properties:
+        has_more:
+          type: boolean
+          description: Always false (no pagination support)
+          example: false
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Currency"
+          example: [ "aud", "cad", "eur", "gbp", "hkd", "idr", "krw", "myr", "sdg", "thb", "twd", "usd", "php" ]

@@ -12,5 +12,7 @@
     "useUnknownInCatchVariables": false,
     "jsx": "react-jsx"
   },
-  "include": ["src", "zudoku.config.tsx"]
+  "include": ["src", "zudoku.config.tsx",
+    "src/HomePage.tsx"
+  ]
 }

@@ -1,0 +1,53 @@
+---
+title: FAQ
+---
+
+# Frequently Asked Questions
+
+Welcome to the Multi Currency Pricing (MCP) Service FAQ. Here you'll find answers to common questions about our dynamic currency conversion and pricing features.
+
+## General Questions
+
+### What is the Multi Currency Pricing (MCP) Service?
+The MCP Service enables dynamic currency conversion and pricing configurations for payment processing. It allows merchants to support multiple currencies seamlessly, providing real-time pricing tokens for transactions based on platform and merchant settings.
+
+### Which currencies are supported by MCP?
+MCP supports a wide range of currencies including AUD, CAD, EUR, GBP, HKD, IDR, KRW, MYR, SDG, THB, TWD, USD, and PHP. The full list can be retrieved via the `/supported-currencies` endpoint. Merchants can configure specific supported currencies per brand.
+
+### How does MCP integrate with the overall payment flow?
+MCP fits into the checkout process as described in our [Figma Checkout design](https://www.figma.com/design/lupOltJLkrTaM52hWBW8DI/EC-form?node-id=258-3494). It generates pricing tokens that are used during transaction processing to apply the correct currency conversion and pricing rules.
+
+## Technical Questions
+
+### What is a Pricing Token and how is it generated?
+A Pricing Token is a secure, time-limited token containing pricing information for a transaction. It's generated using the `/generate-pricing-token` endpoint, which requires merchant configuration details like source currency, supported currencies, and payment method.
+
+### How does pagination work in MCP API responses?
+MCP API responses include a `has_more` field, which is always set to `false` as pagination is not currently supported. All results are returned in a single response.
+
+### What authentication is required for MCP endpoints?
+All MCP endpoints require platform or merchant authentication via API keys. Platform-only APIs are accessible only to authorized platform users, as demonstrated in our private dashboard pages.
+
+## Integration Questions
+
+### How do I enable MCP for my merchant account?
+To enable MCP, update your merchant configuration via the `/merchant-configurations` endpoint. Set the `enabled` field to `true` and specify supported currencies, payment methods, and gateway details.
+
+### What happens if a requested currency is not supported by the merchant?
+If a currency-brand pair is missing from the merchant's supported currencies, it is considered disabled. The API will return an error indicating unsupported currency, and fallback to the source currency may be applied based on configuration.
+
+### Can I test MCP in a sandbox environment?
+Yes, use our sandbox endpoints (e.g., `https://sandbox-api.univapay.com/mcp/v1`) for testing. Mock configurations and sample pricing tokens are available in the [Merchant Console Figma](https://www.figma.com/design/RVnuXhsiAdhDRNSaL7OFyZ/UnivaPay-consoles?node-id=988-26346).
+
+## Security and Best Practices
+
+### How is data security handled in MCP?
+MCP uses encrypted pricing tokens and complies with PCI DSS standards. All API calls must use HTTPS, and sensitive configuration data like API keys should be stored securely.
+
+### What are common errors and how to handle them?
+Common errors include `UNSUPPORTED_CURRENCY` (400) when a currency isn't configured, and `INVALID_TOKEN` (401) for expired pricing tokens. Always validate responses and implement retry logic for transient errors.
+
+### Where can I find more detailed integration guides?
+Refer to our [API Reference](/api) for endpoint details. For visual guides, check the Figma links in the service description. Contact support for custom integration assistance.
+
+If your question isn't answered here, please reach out to our support team via the platform dashboard.

@@ -1,0 +1,51 @@
+---
+title: Changelog
+---
+
+# Changelog
+
+This page documents the release history and changes for the Multi Currency Pricing (MCP) Service API.
+
+## v1.0.0 (October 12, 2025)
+
+### Added
+- Initial release of MCP Service with core endpoints for currency configuration and pricing token generation
+- Support for 13 major currencies: AUD, CAD, EUR, GBP, HKD, IDR, KRW, MYR, SDG, THB, TWD, USD, PHP
+- Merchant-level configuration for supported currencies and payment methods
+- Integration with platform dashboard for secure API access
+
+### Changed
+- Updated OpenAPI specification to version 3.1.0 for better schema definitions
+- Improved response structures with `has_more` field (always false, no pagination)
+
+### Fixed
+- Resolved issues with currency-brand pair validation in merchant configurations
+
+## v0.9.0 (September 15, 2025)
+
+### Added
+- Sandbox environment endpoints for testing (e.g., `https://sandbox-api.univapay.com/mcp/v1`)
+- Demo pages for platform-only APIs and private dashboard features
+- Figma integration links for checkout flow and merchant console
+
+### Changed
+- Enhanced security for pricing tokens with time-limited expiration
+- Refined error handling for unsupported currencies (returns 400 with specific codes like `UNSUPPORTED_CURRENCY`)
+
+### Fixed
+- Corrected pagination logic to ensure all items are returned in single responses
+- Fixed authentication flow for platform users accessing private endpoints
+
+## v0.8.0 (August 20, 2025)
+
+### Added
+- Basic supported currencies endpoint (`/supported-currencies`)
+- Merchant configuration management (`/merchant-configurations`)
+
+### Changed
+- Optimized pricing token generation for faster transaction processing
+
+### Fixed
+- Addressed edge cases in source currency fallback logic
+
+For older versions, refer to the full release notes in our internal repository. If you encounter issues related to a specific version, please contact support.

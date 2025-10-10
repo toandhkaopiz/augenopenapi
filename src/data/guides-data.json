@@ -1,0 +1,100 @@
+{
+  "guides": [
+    {
+      "id": "guide-1",
+      "title": "Setting Up Merchant Configuration",
+      "imageUrl": "https://placehold.co/600x400/7c3aed/ffffff?text=Merchant+Console",
+      "imageAlt": "Merchant console dashboard",
+      "imageCaption": "Access the MCP settings in the merchant console",
+      "steps": [
+        {
+          "type": "text",
+          "content": "Access the merchant console via the platform dashboard."
+        },
+        {
+          "type": "text",
+          "content": "Navigate to MCP settings and enable the feature."
+        },
+        {
+          "type": "text",
+          "content": "Configure supported currencies (e.g., USD, EUR) and payment methods."
+        },
+        {
+          "type": "text",
+          "content": "Save and test with a sample pricing token generation."
+        },
+        {
+          "type": "text",
+          "content": "Integrate the token into your checkout flow as per Figma designs."
+        }
+      ]
+    },
+    {
+      "id": "guide-2",
+      "title": "Handling Currency Conversion",
+      "imageUrl": "https://placehold.co/600x400/16a34a/ffffff?text=Currency+Flow",
+      "imageAlt": "Currency conversion flow diagram",
+      "imageCaption": "Overview of the currency conversion process",
+      "steps": [
+        {
+          "type": "text",
+          "content": "Retrieve supported currencies using the /supported-currencies endpoint."
+        },
+        {
+          "type": "text",
+          "content": "Validate the target currency against merchant config."
+        },
+        {
+          "type": "text",
+          "content": "Generate a pricing token with source and target currencies."
+        },
+        {
+          "type": "text",
+          "content": "Apply the token in payment processing to ensure dynamic pricing."
+        },
+        {
+          "type": "text",
+          "content": "Handle fallbacks for unsupported currencies with error messages."
+        }
+      ]
+    }
+  ],
+  "recipes": [
+    {
+      "id": "recipe-1",
+      "title": "Generate Pricing Token",
+      "imageUrl": "https://placehold.co/600x400/db2777/ffffff?text=API+Request",
+      "imageAlt": "API request structure for pricing token",
+      "imageCaption": "Structure of the pricing token generation request",
+      "steps": [
+        {
+          "type": "text",
+          "content": "Example API call to create a pricing token for a transaction."
+        },
+        {
+          "type": "code",
+          "content": "const response = await fetch('/mcp/v1/generate-pricing-token', {\n  method: 'POST',\n  headers: { 'Authorization': 'Bearer YOUR_API_KEY' },\n  body: JSON.stringify({\n    merchantId: 'merchant-123',\n    sourceCurrency: 'USD',\n    targetCurrency: 'EUR',\n    amount: 100.00,\n    paymentMethod: 'card'\n  })\n});\nconst token = await response.json();",
+          "language": "javascript"
+        }
+      ]
+    },
+    {
+      "id": "recipe-2",
+      "title": "Retrieve Merchant Configurations",
+      "imageUrl": "https://placehold.co/600x400/d97706/ffffff?text=Configuration",
+      "imageAlt": "Merchant configuration API response",
+      "imageCaption": "Sample response from merchant configurations endpoint",
+      "steps": [
+        {
+          "type": "text",
+          "content": "Fetch and display merchant MCP settings."
+        },
+        {
+          "type": "code",
+          "content": "const configs = await fetch('/mcp/v1/merchant-configurations?merchantId=merchant-123', {\n  headers: { 'Authorization': 'Bearer YOUR_API_KEY' }\n});\nconst data = await configs.json();\nconsole.log(data.items); // Array of configurations",
+          "language": "javascript"
+        }
+      ]
+    }
+  ]
+}
