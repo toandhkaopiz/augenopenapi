@@ -1,13 +1,17 @@
 import type {ZudokuConfig} from "zudoku";
-import {Slot} from "zudoku/components";
-import {ActionButton} from "zudoku/ui/ActionButton";
 import GuidesPage from "./src/GuidesPage";
+import {TopNavLoginButton} from "./src/TopNavLoginButton";
+import {AuthInitializer} from "./src/AuthInitializer";
+import {ConditionalNavHider} from "./src/ConditionalNavItems";
+import {RouteGuard} from "./src/RouteGuard";
 
 const config: ZudokuConfig = {
+    // Using custom mock authentication (no OAuth required)
+    // Auth is handled via MockLoginButton component and localStorage
     site: {
         logo: {
             src: {light: "/img.png", dark: "/img.png"},
-            alt: "Univapay Lgo",
+            alt: "Univapay Logo",
             width: "130px",
         },
     },
@@ -24,47 +28,16 @@ const config: ZudokuConfig = {
             label: "Guides and Recipes",
         },
         {
-            type: "category",
-            label: "Documentation",
-            items: [
-                {
-                    type: "category",
-                    label: "Getting Started",
-                    icon: "sparkles",
-                    items: [
-                        "/introduction",
-                        {
-                            type: "link",
-                            icon: "folder-cog",
-                            badge: {
-                                label: "New",
-                                color: "purple",
-                            },
-                            label: "API Reference",
-                            to: "/api",
-                        },
-                    ],
-                },
-                {
-                    type: "category",
-                    label: "Useful Links",
-                    collapsible: false,
-                    icon: "link",
-                    items: [
-                        {
-                            type: "link",
-                            icon: "book",
-                            label: "Zudoku Docs",
-                            to: "https://zudoku.dev/docs/",
-                        },
-                    ],
-                },
-            ],
+            type: "link",
+            to: "/api",
+            label: "API Reference (Public)",
         },
         {
             type: "link",
-            to: "/api",
-            label: "API Reference",
+            to: "/api-private",
+            label: "API Reference (Private)",
+            // This will be hidden in navigation for non-authenticated users
+            // but the route protection will redirect them if they try to access directly
         },
         {
             type: "link",
@@ -81,20 +54,27 @@ const config: ZudokuConfig = {
     apis: [
         {
             type: "file",
-            input: "./apis/openapi.yaml",
+            input: "./apis/file1.yaml",
             path: "/api",
+        },
+        {
+            type: "file",
+            input: "./apis/file2.yaml",
+            path: "/api-private",
         },
     ],
     slots: {
-        "head-navigation-end": () => (
-            <div>
-                <Slot.Source name="head-navigation-start" type="append">
-                    <ActionButton>Login</ActionButton>
-                </Slot.Source>
-            </div>
+        "head-navigation-end": () => <TopNavLoginButton />,
+        "layout-before-head": () => (
+            <>
+                <AuthInitializer />
+                <ConditionalNavHider />
+                <RouteGuard />
+            </>
         ),
         "footer-before": <div>Custom footer content</div>,
         "page-header": <div>Config header</div>
     },
 };
 export default config;
+

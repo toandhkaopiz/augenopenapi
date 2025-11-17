@@ -1,0 +1,13 @@
+openapi: "3.1.0"
+info:
+  title: Multi Currency Pricing (MCP) Service 2
+  version: "1.0"
+  description: |
+    2222222222222222222222222
+paths:
+  /merchants/{merchant-id}/{payment-method}/{gateway}/{source-currency}/supported-currencies:
+    get:
+      description: |
+        Returns all target currencies supported for conversion from a specified source currency
+        through a specific payment method and gateway combination for a merchant.
+        Response is non-paginated and lists all available target currencies.

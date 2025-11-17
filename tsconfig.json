@@ -13,6 +13,8 @@
     "jsx": "react-jsx"
   },
   "include": ["src", "zudoku.config.tsx",
-    "src/HomePage.tsx"
+    "src/HomePage.tsx",
+    "src/ConditionalNavItems.tsx",
+    "src/RouteGuard.tsx"
   ]
 }
