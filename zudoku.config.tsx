@@ -3,6 +3,7 @@ import GuidesPage from "./src/GuidesPage";
 import { GitHubLoginButton } from "./src/GitHubLoginButton";
 import { GitHubCallback } from "./src/GitHubCallback";
 import { GitHubRouteGuard } from "./src/GitHubRouteGuard";
+import { EnvDebugger } from "./src/EnvDebugger";
 
 const config: ZudokuConfig = {
     // GitHub OAuth Authentication via Auth0 (recommended approach)
@@ -72,7 +73,12 @@ const config: ZudokuConfig = {
     ],
     slots: {
         "head-navigation-end": () => <GitHubLoginButton />,
-        "layout-before-head": () => <GitHubRouteGuard />,
+        "layout-before-head": () => (
+            <>
+                <GitHubRouteGuard />
+                <EnvDebugger />
+            </>
+        ),
         "footer-before": <div>Custom footer content</div>,
         "page-header": <div>Config header</div>
     },

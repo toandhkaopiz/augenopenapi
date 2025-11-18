@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 
-const GITHUB_CLIENT_ID = import.meta.env.VITE_GITHUB_CLIENT_ID || "";
-const GITHUB_CLIENT_SECRET = import.meta.env.VITE_GITHUB_CLIENT_SECRET || "";
+const GITHUB_CLIENT_ID = import.meta.env.ZUDOKU_PUBLIC_GITHUB_CLIENT_ID as string;
+const GITHUB_CLIENT_SECRET = import.meta.env.ZUDOKU_PUBLIC_GITHUB_CLIENT_SECRET as string;
 
 /**
  * GitHub OAuth Callback Handler
