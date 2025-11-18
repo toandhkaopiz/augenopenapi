@@ -1,13 +1,14 @@
 import type {ZudokuConfig} from "zudoku";
 import GuidesPage from "./src/GuidesPage";
-import {TopNavLoginButton} from "./src/TopNavLoginButton";
-import {AuthInitializer} from "./src/AuthInitializer";
-import {ConditionalNavHider} from "./src/ConditionalNavItems";
-import {RouteGuard} from "./src/RouteGuard";
+import { GitHubLoginButton } from "./src/GitHubLoginButton";
+import { GitHubCallback } from "./src/GitHubCallback";
+import { GitHubRouteGuard } from "./src/GitHubRouteGuard";
 
 const config: ZudokuConfig = {
-    // Using custom mock authentication (no OAuth required)
-    // Auth is handled via MockLoginButton component and localStorage
+    // GitHub OAuth Authentication via Auth0 (recommended approach)
+    // Note: You can use Auth0 as a proxy for GitHub OAuth
+    // Or use custom authentication via plugin
+    // For now, we'll use protected routes with custom auth handling
     site: {
         logo: {
             src: {light: "/img.png", dark: "/img.png"},
@@ -16,6 +17,11 @@ const config: ZudokuConfig = {
         },
     },
     navigation: [
+        {
+            type: "custom-page",
+            path: "/auth/callback",
+            element: <GitHubCallback />,
+        },
         {
             type: "category",
             items: [
@@ -51,6 +57,7 @@ const config: ZudokuConfig = {
         },
     ],
     redirects: [{from: "/", to: "/introduction"}],
+
     apis: [
         {
             type: "file",
@@ -64,14 +71,8 @@ const config: ZudokuConfig = {
         },
     ],
     slots: {
-        "head-navigation-end": () => <TopNavLoginButton />,
-        "layout-before-head": () => (
-            <>
-                <AuthInitializer />
-                <ConditionalNavHider />
-                <RouteGuard />
-            </>
-        ),
+        "head-navigation-end": () => <GitHubLoginButton />,
+        "layout-before-head": () => <GitHubRouteGuard />,
         "footer-before": <div>Custom footer content</div>,
         "page-header": <div>Config header</div>
     },

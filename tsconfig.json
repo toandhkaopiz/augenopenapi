@@ -10,11 +10,8 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "useUnknownInCatchVariables": false,
-    "jsx": "react-jsx"
+    "jsx": "react-jsx",
+    "types": ["vite/client"]
   },
-  "include": ["src", "zudoku.config.tsx",
-    "src/HomePage.tsx",
-    "src/ConditionalNavItems.tsx",
-    "src/RouteGuard.tsx"
-  ]
+  "include": ["src", "zudoku.config.tsx"]
 }
