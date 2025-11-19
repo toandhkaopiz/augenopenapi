@@ -1,0 +1,70 @@
+{
+    "qna": [
+        {
+            "id": "qna-1",
+            "category": "Getting Started",
+            "question": "How do I get started with the API?",
+            "answer": "To get started, sign up for an account, navigate to the developer dashboard, and generate your first API key. Check out our quickstart guide for detailed instructions."
+        },
+        {
+            "id": "qna-2",
+            "category": "Getting Started",
+            "question": "What are the system requirements?",
+            "answer": "Our API works with any programming language that can make HTTP requests. We provide official SDKs for JavaScript, Python, Ruby, and Go."
+        },
+        {
+            "id": "qna-3",
+            "category": "API Usage",
+            "question": "What is the rate limit for the public API?",
+            "answer": "The public API is limited to 100 requests per minute per IP address. Authenticated requests have higher limits based on your plan."
+        },
+        {
+            "id": "qna-4",
+            "category": "API Usage",
+            "question": "How do I handle pagination?",
+            "answer": "All list endpoints support pagination using `limit` and `offset` query parameters. The response includes metadata with total count and next page information."
+        },
+        {
+            "id": "qna-5",
+            "category": "API Usage",
+            "question": "Can I use the API for commercial projects?",
+            "answer": "Yes, our API is available for commercial use. Please review our terms of service for specific restrictions and licensing requirements."
+        },
+        {
+            "id": "qna-6",
+            "category": "Authentication",
+            "question": "How do I reset my API key?",
+            "answer": "You can reset your API key from the developer dashboard settings page. Go to Settings > API Keys and click 'Regenerate'. Note that this will invalidate your old key immediately."
+        },
+        {
+            "id": "qna-7",
+            "category": "Authentication",
+            "question": "What authentication methods are supported?",
+            "answer": "We support API key authentication via the `Authorization` header and OAuth 2.0 for user-delegated access. API keys are recommended for server-to-server communication."
+        },
+        {
+            "id": "qna-8",
+            "category": "Billing & Plans",
+            "question": "How does billing work?",
+            "answer": "Billing is based on API usage and your selected plan. You're charged monthly based on the number of requests. Check the pricing page for detailed tier information."
+        },
+        {
+            "id": "qna-9",
+            "category": "Billing & Plans",
+            "question": "Can I upgrade or downgrade my plan?",
+            "answer": "Yes, you can change your plan at any time from the billing section. Upgrades take effect immediately, while downgrades apply at the start of your next billing cycle."
+        },
+        {
+            "id": "qna-10",
+            "category": "Troubleshooting",
+            "question": "Why am I getting 401 errors?",
+            "answer": "A 401 error indicates authentication failure. Verify that your API key is correct, properly formatted in the Authorization header, and hasn't expired or been revoked."
+        },
+        {
+            "id": "qna-11",
+            "category": "Troubleshooting",
+            "question": "How do I debug API errors?",
+            "answer": "Enable detailed error responses by including the `X-Debug: true` header in your requests. Check the response body for specific error codes and messages. Our status page also shows any ongoing incidents."
+        }
+    ]
+}

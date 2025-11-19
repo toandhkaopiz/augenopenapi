@@ -1,100 +1,132 @@
 {
-  "guides": [
+  "items": [
     {
       "id": "guide-1",
+      "category": "Getting Started",
+      "type": "guide",
       "title": "Setting Up Merchant Configuration",
       "imageUrl": "https://placehold.co/600x400/7c3aed/ffffff?text=Merchant+Console",
-      "imageAlt": "Merchant console dashboard",
-      "imageCaption": "Access the MCP settings in the merchant console",
-      "steps": [
-        {
-          "type": "text",
-          "content": "Access the merchant console via the platform dashboard."
-        },
-        {
-          "type": "text",
-          "content": "Navigate to MCP settings and enable the feature."
-        },
-        {
-          "type": "text",
-          "content": "Configure supported currencies (e.g., USD, EUR) and payment methods."
-        },
-        {
-          "type": "text",
-          "content": "Save and test with a sample pricing token generation."
-        },
-        {
-          "type": "text",
-          "content": "Integrate the token into your checkout flow as per Figma designs."
-        }
-      ]
+      "content": "## Overview\n\nLearn how to configure your merchant settings in the MCP platform to enable multi-currency pricing.\n\n## Steps\n\n1. **Access the merchant console** via the platform dashboard.\n2. **Navigate to MCP settings** and enable the feature.\n3. **Configure supported currencies** (e.g., USD, EUR) and payment methods.\n4. **Save and test** with a sample pricing token generation.\n5. **Integrate the token** into your checkout flow as per Figma designs.\n\n## Next Steps\n\nOnce configured, you can start generating pricing tokens for your transactions."
     },
     {
       "id": "guide-2",
+      "category": "Getting Started",
+      "type": "guide",
+      "title": "Understanding Multi-Currency Pricing",
+      "content": "## What is MCP?\n\nMulti-Currency Pricing (MCP) allows merchants to accept payments in multiple currencies while maintaining consistent pricing.\n\n## Key Benefits\n\n- **Global reach**: Accept payments from customers worldwide\n- **Better conversion**: Customers see prices in their local currency\n- **Automatic conversion**: Real-time currency conversion\n- **Flexible configuration**: Support for multiple payment methods\n\n## How It Works\n\n1. Customer selects their preferred currency\n2. System generates pricing token with conversion rate\n3. Payment is processed in the selected currency\n4. Merchant receives settlement in base currency"
+    },
+    {
+      "id": "guide-3",
+      "category": "Getting Started",
+      "type": "guide",
+      "title": "Quick Start Guide",
+      "imageUrl": "https://placehold.co/600x400/3b82f6/ffffff?text=Quick+Start",
+      "content": "## Get Started in 5 Minutes\n\nFollow these simple steps to start using MCP:\n\n1. **Sign up** for an account\n2. **Configure** your currencies\n3. **Generate** your first token\n4. **Test** the integration\n5. **Go live** with confidence\n\nThat's it! You're ready to accept multi-currency payments."
+    },
+    {
+      "id": "guide-4",
+      "category": "Integration",
+      "type": "guide",
       "title": "Handling Currency Conversion",
       "imageUrl": "https://placehold.co/600x400/16a34a/ffffff?text=Currency+Flow",
-      "imageAlt": "Currency conversion flow diagram",
-      "imageCaption": "Overview of the currency conversion process",
-      "steps": [
-        {
-          "type": "text",
-          "content": "Retrieve supported currencies using the /supported-currencies endpoint."
-        },
-        {
-          "type": "text",
-          "content": "Validate the target currency against merchant config."
-        },
-        {
-          "type": "text",
-          "content": "Generate a pricing token with source and target currencies."
-        },
-        {
-          "type": "text",
-          "content": "Apply the token in payment processing to ensure dynamic pricing."
-        },
-        {
-          "type": "text",
-          "content": "Handle fallbacks for unsupported currencies with error messages."
-        }
-      ]
-    }
-  ],
-  "recipes": [
+      "content": "## Currency Conversion Flow\n\nFollow these steps to implement currency conversion in your application:\n\n### 1. Retrieve Supported Currencies\n\nUse the `/supported-currencies` endpoint to get the list of available currencies:\n\n```javascript\nconst currencies = await fetch('/mcp/v1/supported-currencies');\nconst data = await currencies.json();\n```\n\n### 2. Validate Target Currency\n\nEnsure the selected currency is supported by your merchant configuration.\n\n### 3. Generate Pricing Token\n\nCreate a pricing token with source and target currencies:\n\n```javascript\nconst token = await generatePricingToken({\n  sourceCurrency: 'USD',\n  targetCurrency: 'EUR',\n  amount: 100.00\n});\n```\n\n### 4. Apply Token in Payment\n\nUse the token during payment processing to ensure dynamic pricing.\n\n### 5. Handle Fallbacks\n\nImplement error handling for unsupported currencies with appropriate error messages."
+    },
+    {
+      "id": "guide-5",
+      "category": "Integration",
+      "type": "guide",
+      "title": "API Authentication Best Practices",
+      "content": "## Securing Your API Requests\n\n### Use Environment Variables\n\nNever hardcode API keys in your source code:\n\n```javascript\nconst apiKey = process.env.MCP_API_KEY;\n```\n\n### Implement Token Rotation\n\nRegularly rotate your API keys to maintain security:\n\n1. Generate new API key in dashboard\n2. Update environment variables\n3. Revoke old key after transition period\n\n### Rate Limiting\n\nBe aware of rate limits:\n- **Free tier**: 100 requests/minute\n- **Pro tier**: 1000 requests/minute\n- **Enterprise**: Custom limits\n\n### Error Handling\n\nAlways implement proper error handling:\n\n```javascript\ntry {\n  const response = await fetch('/mcp/v1/endpoint');\n  if (!response.ok) {\n    throw new Error(`HTTP error! status: ${response.status}`);\n  }\n  const data = await response.json();\n} catch (error) {\n  console.error('API request failed:', error);\n}\n```"
+    },
+    {
+      "id": "guide-6",
+      "category": "Integration",
+      "type": "guide",
+      "title": "Webhook Integration",
+      "imageUrl": "https://placehold.co/600x400/8b5cf6/ffffff?text=Webhooks",
+      "content": "## Setting Up Webhooks\n\nWebhooks allow you to receive real-time notifications about events in your MCP account.\n\n### Configuration\n\n1. Navigate to **Settings** > **Webhooks**\n2. Click **Add Endpoint**\n3. Enter your webhook URL\n4. Select events to subscribe to\n5. Save and test\n\n### Supported Events\n\n- `pricing.token.created`\n- `pricing.token.expired`\n- `payment.completed`\n- `payment.failed`\n\n### Security\n\nAlways verify webhook signatures to ensure authenticity."
+    },
+    {
+      "id": "guide-7",
+      "category": "Integration",
+      "type": "guide",
+      "title": "Testing Your Integration",
+      "content": "## Test Mode\n\nUse test mode to verify your integration without processing real transactions.\n\n### Test API Keys\n\nUse test API keys (starting with `test_`) for development.\n\n### Test Cards\n\n- **Success**: 4242 4242 4242 4242\n- **Decline**: 4000 0000 0000 0002\n- **Insufficient funds**: 4000 0000 0000 9995\n\n### Verification Checklist\n\n- [ ] Token generation works\n- [ ] Currency conversion is accurate\n- [ ] Error handling is robust\n- [ ] Webhooks are received\n- [ ] UI displays correctly"
+    },
     {
       "id": "recipe-1",
+      "category": "Code Recipes",
+      "type": "recipe",
       "title": "Generate Pricing Token",
       "imageUrl": "https://placehold.co/600x400/db2777/ffffff?text=API+Request",
-      "imageAlt": "API request structure for pricing token",
-      "imageCaption": "Structure of the pricing token generation request",
-      "steps": [
-        {
-          "type": "text",
-          "content": "Example API call to create a pricing token for a transaction."
-        },
-        {
-          "type": "code",
-          "content": "const response = await fetch('/mcp/v1/generate-pricing-token', {\n  method: 'POST',\n  headers: { 'Authorization': 'Bearer YOUR_API_KEY' },\n  body: JSON.stringify({\n    merchantId: 'merchant-123',\n    sourceCurrency: 'USD',\n    targetCurrency: 'EUR',\n    amount: 100.00,\n    paymentMethod: 'card'\n  })\n});\nconst token = await response.json();",
-          "language": "javascript"
-        }
-      ]
+      "content": "## Quick Example\n\nGenerate a pricing token for a transaction:\n\n```javascript\nconst response = await fetch('/mcp/v1/generate-pricing-token', {\n  method: 'POST',\n  headers: { \n    'Authorization': 'Bearer YOUR_API_KEY',\n    'Content-Type': 'application/json'\n  },\n  body: JSON.stringify({\n    merchantId: 'merchant-123',\n    sourceCurrency: 'USD',\n    targetCurrency: 'EUR',\n    amount: 100.00,\n    paymentMethod: 'card'\n  })\n});\n\nconst token = await response.json();\nconsole.log('Pricing token:', token);\n```\n\n## Response Format\n\n```json\n{\n  \"token\": \"pt_abc123...\",\n  \"expiresAt\": \"2024-01-01T12:00:00Z\",\n  \"convertedAmount\": 85.50,\n  \"exchangeRate\": 0.855\n}\n```"
     },
     {
       "id": "recipe-2",
+      "category": "Code Recipes",
+      "type": "recipe",
       "title": "Retrieve Merchant Configurations",
       "imageUrl": "https://placehold.co/600x400/d97706/ffffff?text=Configuration",
-      "imageAlt": "Merchant configuration API response",
-      "imageCaption": "Sample response from merchant configurations endpoint",
-      "steps": [
-        {
-          "type": "text",
-          "content": "Fetch and display merchant MCP settings."
-        },
-        {
-          "type": "code",
-          "content": "const configs = await fetch('/mcp/v1/merchant-configurations?merchantId=merchant-123', {\n  headers: { 'Authorization': 'Bearer YOUR_API_KEY' }\n});\nconst data = await configs.json();\nconsole.log(data.items); // Array of configurations",
-          "language": "javascript"
-        }
-      ]
+      "content": "## Fetch Merchant Settings\n\nRetrieve and display merchant MCP settings:\n\n```javascript\nconst configs = await fetch(\n  '/mcp/v1/merchant-configurations?merchantId=merchant-123',\n  {\n    headers: { 'Authorization': 'Bearer YOUR_API_KEY' }\n  }\n);\n\nconst data = await configs.json();\nconsole.log(data.items); // Array of configurations\n```\n\n## Example Response\n\n```json\n{\n  \"items\": [\n    {\n      \"id\": \"config-1\",\n      \"merchantId\": \"merchant-123\",\n      \"supportedCurrencies\": [\"USD\", \"EUR\", \"GBP\"],\n      \"defaultCurrency\": \"USD\",\n      \"paymentMethods\": [\"card\", \"bank_transfer\"]\n    }\n  ]\n}\n```"
+    },
+    {
+      "id": "recipe-3",
+      "category": "Code Recipes",
+      "type": "recipe",
+      "title": "Handle Webhook Events",
+      "content": "## Webhook Handler Example\n\nProcess MCP webhook events in your application:\n\n```javascript\napp.post('/webhooks/mcp', async (req, res) => {\n  const signature = req.headers['x-mcp-signature'];\n  const payload = req.body;\n  \n  // Verify webhook signature\n  if (!verifySignature(payload, signature)) {\n    return res.status(401).send('Invalid signature');\n  }\n  \n  // Handle different event types\n  switch (payload.event) {\n    case 'pricing.token.created':\n      await handleTokenCreated(payload.data);\n      break;\n    case 'pricing.token.expired':\n      await handleTokenExpired(payload.data);\n      break;\n    default:\n      console.log('Unknown event:', payload.event);\n  }\n  \n  res.status(200).send('OK');\n});\n```\n\n## Signature Verification\n\n```javascript\nfunction verifySignature(payload, signature) {\n  const crypto = require('crypto');\n  const secret = process.env.MCP_WEBHOOK_SECRET;\n  const hash = crypto\n    .createHmac('sha256', secret)\n    .update(JSON.stringify(payload))\n    .digest('hex');\n  return hash === signature;\n}\n```"
+    },
+    {
+      "id": "recipe-4",
+      "category": "Code Recipes",
+      "type": "recipe",
+      "title": "Currency Converter Widget",
+      "imageUrl": "https://placehold.co/600x400/ec4899/ffffff?text=Widget",
+      "content": "## React Component\n\nBuild a simple currency converter:\n\n```jsx\nfunction CurrencyConverter() {\n  const [amount, setAmount] = useState(100);\n  const [from, setFrom] = useState('USD');\n  const [to, setTo] = useState('EUR');\n  const [result, setResult] = useState(null);\n\n  const convert = async () => {\n    const res = await fetch('/mcp/v1/convert', {\n      method: 'POST',\n      body: JSON.stringify({ amount, from, to })\n    });\n    const data = await res.json();\n    setResult(data.convertedAmount);\n  };\n\n  return (\n    <div>\n      <input value={amount} onChange={e => setAmount(e.target.value)} />\n      <select value={from} onChange={e => setFrom(e.target.value)}>\n        <option>USD</option>\n        <option>EUR</option>\n      </select>\n      <button onClick={convert}>Convert</button>\n      {result && <p>Result: {result}</p>}\n    </div>\n  );\n}\n```"
+    },
+    {
+      "id": "recipe-5",
+      "category": "Code Recipes",
+      "type": "recipe",
+      "title": "Batch Token Generation",
+      "content": "## Generate Multiple Tokens\n\nCreate tokens for multiple currencies at once:\n\n```javascript\nconst currencies = ['EUR', 'GBP', 'JPY', 'AUD'];\nconst amount = 100;\n\nconst tokens = await Promise.all(\n  currencies.map(currency =>\n    fetch('/mcp/v1/generate-pricing-token', {\n      method: 'POST',\n      headers: { 'Authorization': 'Bearer YOUR_API_KEY' },\n      body: JSON.stringify({\n        sourceCurrency: 'USD',\n        targetCurrency: currency,\n        amount\n      })\n    }).then(res => res.json())\n  )\n);\n\nconsole.log('Generated tokens:', tokens);\n```"
+    },
+    {
+      "id": "recipe-6",
+      "category": "Advanced",
+      "type": "recipe",
+      "title": "Implement Currency Caching",
+      "content": "## Optimize Performance with Caching\n\nCache currency rates to reduce API calls:\n\n```javascript\nclass CurrencyCache {\n  constructor(ttl = 3600000) { // 1 hour default\n    this.cache = new Map();\n    this.ttl = ttl;\n  }\n  \n  async getRate(from, to) {\n    const key = `${from}-${to}`;\n    const cached = this.cache.get(key);\n    \n    if (cached && Date.now() - cached.timestamp < this.ttl) {\n      return cached.rate;\n    }\n    \n    // Fetch fresh rate\n    const rate = await this.fetchRate(from, to);\n    this.cache.set(key, {\n      rate,\n      timestamp: Date.now()\n    });\n    \n    return rate;\n  }\n  \n  async fetchRate(from, to) {\n    const response = await fetch(\n      `/mcp/v1/exchange-rate?from=${from}&to=${to}`\n    );\n    const data = await response.json();\n    return data.rate;\n  }\n}\n\n// Usage\nconst cache = new CurrencyCache();\nconst rate = await cache.getRate('USD', 'EUR');\n```"
+    },
+    {
+      "id": "recipe-7",
+      "category": "Advanced",
+      "type": "recipe",
+      "title": "Real-time Rate Updates",
+      "imageUrl": "https://placehold.co/600x400/06b6d4/ffffff?text=Real-time",
+      "content": "## WebSocket Connection\n\nSubscribe to real-time exchange rate updates:\n\n```javascript\nconst ws = new WebSocket('wss://api.mcp.com/rates');\n\nws.onopen = () => {\n  ws.send(JSON.stringify({\n    action: 'subscribe',\n    currencies: ['USD', 'EUR', 'GBP']\n  }));\n};\n\nws.onmessage = (event) => {\n  const data = JSON.parse(event.data);\n  console.log('Rate update:', data);\n  updateUI(data);\n};\n\nws.onerror = (error) => {\n  console.error('WebSocket error:', error);\n};\n```"
+    },
+    {
+      "id": "recipe-8",
+      "category": "Advanced",
+      "type": "recipe",
+      "title": "Custom Rate Provider",
+      "content": "## Implement Custom Exchange Rates\n\nUse your own exchange rate source:\n\n```javascript\nclass CustomRateProvider {\n  async getRate(from, to) {\n    // Fetch from your custom source\n    const response = await fetch(\n      `https://your-api.com/rates?from=${from}&to=${to}`\n    );\n    const data = await response.json();\n    \n    // Register with MCP\n    await fetch('/mcp/v1/custom-rates', {\n      method: 'POST',\n      headers: { 'Authorization': 'Bearer YOUR_API_KEY' },\n      body: JSON.stringify({\n        from,\n        to,\n        rate: data.rate,\n        validUntil: Date.now() + 3600000\n      })\n    });\n    \n    return data.rate;\n  }\n}\n```"
+    },
+    {
+      "id": "guide-8",
+      "category": "Troubleshooting",
+      "type": "guide",
+      "title": "Common Integration Issues",
+      "imageUrl": "https://placehold.co/600x400/ef4444/ffffff?text=Troubleshooting",
+      "content": "## Debugging Guide\n\n### Issue: Token Generation Fails\n\n**Symptoms**: API returns 400 error\n\n**Solutions**:\n1. Verify API key is correct\n2. Check request payload format\n3. Ensure currencies are supported\n4. Review rate limits\n\n### Issue: Incorrect Conversion Rates\n\n**Symptoms**: Converted amounts don't match expected values\n\n**Solutions**:\n1. Check if using latest rates\n2. Verify source and target currencies\n3. Review rounding settings\n4. Clear cache if using cached rates\n\n### Issue: Webhook Not Received\n\n**Symptoms**: Events not triggering webhook endpoint\n\n**Solutions**:\n1. Verify webhook URL is accessible\n2. Check firewall settings\n3. Ensure HTTPS is configured\n4. Review webhook logs in dashboard"
+    },
+    {
+      "id": "guide-9",
+      "category": "Troubleshooting",
+      "type": "guide",
+      "title": "Error Codes Reference",
+      "content": "## Common Error Codes\n\n### 400 Bad Request\n- Invalid request format\n- Missing required fields\n- Unsupported currency\n\n### 401 Unauthorized\n- Invalid API key\n- Expired token\n- Missing authentication\n\n### 429 Too Many Requests\n- Rate limit exceeded\n- Retry after specified time\n\n### 500 Internal Server Error\n- Temporary service issue\n- Contact support if persists\n\n## Error Response Format\n\n```json\n{\n  \"error\": {\n    \"code\": \"invalid_currency\",\n    \"message\": \"Currency XYZ is not supported\",\n    \"details\": {}\n  }\n}\n```"
     }
   ]
 }

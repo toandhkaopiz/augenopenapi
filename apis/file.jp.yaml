@@ -1,0 +1,482 @@
+openapi: "3.1.0"
+info:
+  title: マルチ通貨プライシング (MCP) サービス
+  version: "1.0"
+  description: |
+    マルチ通貨プライシングサービスのAPIドキュメント
+paths:
+  /platforms/{platform-id}/configurations:
+    get:
+      description: |
+        プラットフォームのすべての通貨設定を返します（無効なサービスを含む）。
+        サポートされていないサービスには空の設定が返されます。ロールベースのレスポンス
+        （管理者は手数料詳細を表示、マーチャントは簡易表示）。
+      parameters:
+        - name: platform-id
+          in: path
+          description: プラットフォームの一意識別子
+          required: true
+          schema:
+            $ref: "#/components/schemas/PlatformId"
+      tags:
+        - configuration
+      responses:
+        "200":
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlatformCurrencyConfigurationList"
+              examples:
+                PlatformCurrencyConfigurationListAdmin:
+                  $ref: "#/components/examples/PlatformCurrencyConfigurationListAdmin"
+                PlatformCurrencyConfigurationListMerchant:
+                  $ref: "#/components/examples/PlatformCurrencyConfigurationListMerchant"
+
+components:
+  examples:
+    MerchantCurrencyConfigurationAdmin:
+      summary: Merchant Configuration (Admin View)
+      description: Includes sensitive fee configuration details only visible to admins
+      value:
+        enabled: true
+        payment_method: "card"
+        gateway: "worldpay"
+        source_currency: "jpy"
+        supported_currencies:
+          - brand: "visa"
+            currency: "aud"
+            fee_configuration:
+              type: "default"
+
+    MerchantCurrencyConfigurationMerchant:
+      summary: Merchant Configuration (Merchant View)
+      description: Merchant-visible configuration without sensitive fee details
+      value:
+        enabled: true
+        payment_method: "card"
+        gateway: "worldpay"
+        source_currency: "jpy"
+        supported_currencies:
+          - brand: "visa"
+            currency: "aud"
+
+    PlatformCurrencyConfigurationAdmin:
+      summary: Platform Configuration (Admin View)
+      description: Includes sensitive fee configuration details only visible to platform admins
+      value:
+        enabled: true
+        payment_method: "card"
+        gateway: "worldpay"
+        source_currency: "jpy"
+        supported_currencies:
+          - brand: "visa"
+            currency: "aud"
+            fee_configuration:
+              type: "percent"
+              markup_fee: 4
+
+    PlatformCurrencyConfigurationMerchant:
+      summary: Platform Configuration (Merchant View)
+      description: Merchant-visible platform configuration without sensitive details
+      value:
+        enabled: true
+        payment_method: "card"
+        gateway: "worldpay"
+        source_currency: "jpy"
+        supported_currencies:
+          - brand: "visa"
+            currency: "aud"
+
+    PlatformCurrencyConfigurationListAdmin:
+      summary: Platform Configuration List (Admin View)
+      description: Full platform configuration including fee details for all services
+      value:
+        has_more: false
+        items:
+          - enabled: true
+            payment_method: "card"
+            gateway: "worldpay"
+            source_currency: "jpy"
+            supported_currencies:
+              - brand: "visa"
+                currency: "aud"
+                fee_configuration:
+                  type: "percent"
+                  markup_fee: 4
+
+    PlatformCurrencyConfigurationListMerchant:
+      summary: Platform Configuration List (Merchant View)
+      description: Merchant-visible platform configuration list without fee details
+      value:
+        has_more: false
+        items:
+          - enabled: true
+            payment_method: "card"
+            gateway: "worldpay"
+            source_currency: "jpy"
+            supported_currencies:
+              - brand: "visa"
+                currency: "aud"
+
+    MerchantCurrencyConfigurationListAdmin:
+      summary: Merchant Configuration List (Admin View)
+      description: Full merchant configuration including fee details for all services
+      value:
+        has_more: false
+        items:
+          - enabled: true
+            payment_method: "card"
+            gateway: "worldpay"
+            source_currency: "jpy"
+            supported_currencies:
+              - brand: "visa"
+                currency: "aud"
+                fee_configuration:
+                  type: "default"
+
+    MerchantCurrencyConfigurationListMerchant:
+      summary: Merchant Configuration List (Merchant View)
+      description: Merchant's view of their own configuration without sensitive details
+      value:
+        has_more: false
+        items:
+          - enabled: true
+            payment_method: "card"
+            gateway: "worldpay"
+            source_currency: "jpy"
+            supported_currencies:
+              - brand: "visa"
+                currency: "aud"
+
+  schemas:
+    PricingList:
+      type: object
+      description: List of generated pricing tokens for payment processing
+      properties:
+        has_more:
+          type: boolean
+          description: Always false (no pagination support)
+          example: false
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/PricingToken"
+
+    PricingToken:
+      type: object
+      description: JWT token containing calculated pricing information
+      properties:
+        pricing_token:
+          type: string
+          format: jwt
+          description: Signed JWT for payment processing
+          example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiIzZmE4NWY2NC01NzE3LTQ1NjItYjNmYy0yYzk2M2Y2NmFmYTYiLCJuYW1lIjoid29ybGRwYXkgLSBsaXZlIC0gY3JlZGl0X2NhcmQgLSB2aXNhIC0ganB5IC0gdXNkIiwiaWF0IjoxNTE2MjM5MDIyLCJwYXltZW50X21ldGhvZCI6ImNhcmQiLCJnYXRld2F5Ijoid29ybGRfcGF5IiwibW9kZSI6ImxpdmUiLCJleHAiOjE1MTYyMzkwMjUsInNvdXJjZV9jdXJyZW5jeSI6ImpweSIsInNvdXJjZV9hbW91bnQiOiIxMDAwMDAiLCJzb3VyY2VfYW1vdW50X2Zvcm1hdHRlZCI6IjEwMDAwMCIsInRhcmdldF9jdXJyZW5jeSI6ImF1ZCIsInRhcmdldF9hbW91bnQiOiI2NzU3MTg4OTg0IiwidGFyZ2V0X2Ftb3VudF9mb3JtYXR0ZWQiOiI2NzQuNzEiLCJleGNoYW5nZV9yYXRlIjoiMC4wMDA2NDk3In0.JtAn0bP6mIBTkjmThEEmVQZ2RVRs3BCbOzKoIMUHSYA"
+        pricing_information:
+          type: object
+          description: Decoded token contents for verification
+          properties:
+            jti:
+              type: string
+              format: uuid
+              example: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+              description: JWT ID (Unique identifier for the token)
+            name:
+              type: string
+              example: "worldpay - live - credit_card - visa - jpy - usd"
+              description: Descriptive name of the payment configuration
+            iat:
+              type: integer
+              format: int64
+              example: 1516239022
+              description: Issued at timestamp (seconds since epoch)
+            payment_method:
+              type: string
+              example: "card"
+              description: Type of payment method used
+            gateway:
+              type: string
+              example: "worldpay"
+              description: Payment gateway provider
+            mode:
+              type: string
+              example: "live"
+              description: Transaction mode (live/test)
+            exp:
+              type: integer
+              format: int64
+              example: 1516239025
+              description: Expiration timestamp (seconds since epoch)
+            source_currency:
+              $ref: "#/components/schemas/SourceCurrency"
+              description: Original currency code (ISO 4217)
+            source_amount:
+              type: string
+              example: "100000"
+              description: Original amount in minor units (as string to preserve precision)
+            source_amount_formatted:
+              type: string
+              example: "100000"
+              description: Human-readable source amount
+            target_currency:
+              $ref: "#/components/schemas/Currency"
+              description: Target currency code (ISO 4217)
+            target_amount:
+              type: string
+              example: "6757188984"
+              description: Converted amount in minor units (as string to preserve precision)
+            target_amount_formatted:
+              type: string
+              example: "674.71"
+              description: Human-readable target amount
+            exchange_rate:
+              type: string
+              example: "0.0006497"
+              description: Exchange rate applied (as string to preserve decimal precision)
+
+    SupportedService:
+      type: object
+      description: Payment service supported by the MCP system
+      properties:
+        payment_method:
+          $ref: "#/components/schemas/PaymentMethod"
+          description: Type of payment method supported
+        gateway:
+          $ref: "#/components/schemas/Gateway"
+          description: Payment gateway provider
+        source_currency:
+          $ref: "#/components/schemas/SourceCurrency"
+          description: Supported source currency
+
+    SupportServicesList:
+      type: object
+      description: List of all services supported by the MCP system
+      properties:
+        has_more:
+          type: boolean
+          description: Always false (no pagination support)
+          example: false
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/SupportedService"
+
+    PlatformId:
+      type: string
+      description: Unique identifier for a platform
+      format: uuid
+      example: "5e9c5d8e-0f8a-4b5c-bf3a-7d7c7d8e9f0a"
+
+    MerchantId:
+      type: string
+      description: Unique identifier for a merchant
+      format: uuid
+      example: "9f0a5e9c-0f8a-4b5c-bf3a-7d7c7d8e5e9c"
+
+    PricingJti:
+      type: string
+      description: Unique identifier for the pricing token
+      format: uuid
+      example: "ac99050c-c366-42d3-9cf1-e60f59d34e9d"
+
+    Gateway:
+      type: string
+      description: Payment gateway providers supported by the system
+      enum:
+        - worldpay
+      example: "worldpay"
+
+    PaymentMethod:
+      type: string
+      description: Supported payment methods
+      enum:
+        - card
+      example: "card"
+
+    SourceCurrency:
+      type: string
+      description: Original transaction currencies supported by gateways
+      enum:
+        - jpy
+      example: "jpy"
+
+    Currency:
+      type: string
+      description: Target settlement currencies for payment processing
+      enum:
+        - aud
+        - cad
+        - eur
+        - gbp
+        - hkd
+        - idr
+        - krw
+        - myr
+        - sdg
+        - thb
+        - twd
+        - usd
+        - php
+      example: "aud"
+
+    Brand:
+      type: string
+      description: Payment card brands supported by the system
+      enum:
+        - visa
+        - master
+        - dinners
+        - jbc
+        - amex
+      example: "visa"
+
+    MarkupFee:
+      type: number
+      description: Markup fee percentage applied to transactions (e.g., 4.0 = 4%)
+      example: 4.0
+
+    PlatformCurrencyFeeConfigurationType:
+      type: string
+      description: Supported fee configuration types at platform level
+      enum:
+        - percent
+        - not_supported
+
+    PercentConfiguration:
+      type: object
+      description: Percentage-based fee configuration
+      properties:
+        type:
+          type: string
+          pattern: "percent"
+        markup_fee:
+          description: Markup percentage (visible only to admins)
+          $ref: "#/components/schemas/MarkupFee"
+
+    NotSupportedConfiguration:
+      type: object
+      description: Configuration indicating currency pair is disabled
+      properties:
+        type:
+          type: string
+          pattern: "not_supported"
+
+    DefaultConfiguration:
+      type: object
+      description: Inherits fee configuration from platform settings
+      properties:
+        type:
+          type: string
+          pattern: "default"
+
+    MerchantSupportedCurrencies:
+      type: object
+      description: Merchant-specific supported currency configuration
+      properties:
+        brand:
+          $ref: "#/components/schemas/Brand"
+        currency:
+          $ref: "#/components/schemas/Currency"
+        fee_configuration:
+          type: object
+          oneOf:
+            - $ref: "#/components/schemas/DefaultConfiguration"
+            - $ref: "#/components/schemas/PercentConfiguration"
+            - $ref: "#/components/schemas/NotSupportedConfiguration"
+
+    SupportedCurrencies:
+      type: object
+      description: Platform-level supported currency configuration
+      properties:
+        brand:
+          $ref: "#/components/schemas/Brand"
+        currency:
+          $ref: "#/components/schemas/Currency"
+        fee_configuration:
+          type: object
+          oneOf:
+            - $ref: "#/components/schemas/PercentConfiguration"
+            - $ref: "#/components/schemas/NotSupportedConfiguration"
+
+    EmptyBody:
+      type: object
+      description: Empty request body placeholder
+
+    PlatformCurrencyConfiguration:
+      type: object
+      description: Platform-level currency conversion settings
+      properties:
+        enabled:
+          type: boolean
+          description: Global toggle for MCP support
+          example: true
+        payment_method:
+          $ref: "#/components/schemas/PaymentMethod"
+        gateway:
+          $ref: "#/components/schemas/Gateway"
+        source_currency:
+          $ref: "#/components/schemas/SourceCurrency"
+        supported_currencies:
+          type: array
+          items:
+            $ref: "#/components/schemas/SupportedCurrencies"
+
+    PlatformCurrencyConfigurationList:
+      type: object
+      description: List of platform currency configurations
+      properties:
+        has_more:
+          type: boolean
+          description: Always false (no pagination support)
+          example: false
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/PlatformCurrencyConfiguration"
+
+    MerchantCurrencyConfiguration:
+      type: object
+      description: Merchant-specific currency conversion settings
+      properties:
+        enabled:
+          type: boolean
+          description: Merchant-level toggle for MCP support
+          example: true
+        payment_method:
+          $ref: "#/components/schemas/PaymentMethod"
+        gateway:
+          $ref: "#/components/schemas/Gateway"
+        source_currency:
+          $ref: "#/components/schemas/SourceCurrency"
+        supported_currencies:
+          type: array
+          description: Any missing currency-brand pair is considered disabled
+          items:
+            $ref: "#/components/schemas/MerchantSupportedCurrencies"
+
+    MerchantCurrencyConfigurationList:
+      type: object
+      description: List of merchant currency configurations
+      properties:
+        has_more:
+          type: boolean
+          description: Always false (no pagination support)
+          example: false
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/MerchantCurrencyConfiguration"
+
+    SupportedCurrenciesList:
+      type: object
+      description: List of supported target currencies
+      properties:
+        has_more:
+          type: boolean
+          description: Always false (no pagination support)
+          example: false
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Currency"
+          example: [ "aud", "cad", "eur", "gbp", "hkd", "idr", "krw", "myr", "sdg", "thb", "twd", "usd", "php" ]

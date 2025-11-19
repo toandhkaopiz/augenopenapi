@@ -1,397 +1,375 @@
-import React, {useState} from 'react';
+import React, { useState, useEffect } from 'react';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import guidesData from './data/guides-data.json';
+import MarkdownEditor from './components/MarkdownEditor';
+import { useAuth } from './authStore';
+import { GuidesSidebar } from './components/GuidesSidebar';
+import { MarkdownTOC } from './components/MarkdownTOC';
+import { useTranslation } from 'react-i18next';
 
-import guidesData from '../src/data/guides-data.json';
-
-// --- TYPE DEFINITIONS ---
-// StepType defines the possible kinds of content blocks.
-type StepType = 'text' | 'image' | 'code';
-
-// The Step interface now includes all possible fields.
-interface Step {
-    type: StepType;
+interface GuideRecipe {
+    id: string;
+    category: string;
+    type: 'guide' | 'recipe';
+    title: string;
     content: string;
-    alt?: string;
-    caption?: string;
-    language?: string;
-}
-
-interface Guide {
-    id: string;
-    title: string;
     imageUrl?: string;
-    imageAlt?: string;
-    imageCaption?: string;
-    steps: Step[];
 }
 
-interface Recipe {
-    id: string;
-    title: string;
-    imageUrl?: string;
-    imageAlt?: string;
-    imageCaption?: string;
-    steps: Step[];
-}
+import { CategorySelect } from './components/CategorySelect';
+import { ConfirmationModal } from './components/ConfirmationModal';
 
+import { BookOpen, Terminal } from 'lucide-react';
 
-const StepContent = ({step}: { step: Step }) => {
-    switch (step.type) {
-        case 'image':
-            return (
-                <div className="my-2">
-                    <img src={step.content} alt={step.alt || ''} className="w-full object-cover rounded-md mb-1"/>
-                    {step.caption && <p className="text-sm text-gray-500 italic text-center">{step.caption}</p>}
-                </div>
-            );
-        case 'code':
-            return (
-                <pre className="bg-gray-800 text-white p-3 rounded-md my-2 overflow-x-auto text-sm">
-                    <code>{step.content}</code>
-                </pre>
-            );
-        case 'text':
-        default:
-            return <p>{step.content}</p>;
-    }
-};
-
-
-const ConfirmationModal = ({message, onConfirm, onCancel}) => (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
-        <div className="bg-white p-6 rounded-lg shadow-xl w-full max-w-sm">
-            <p className="text-lg mb-4 text-gray-800">{message}</p>
-            <div className="flex justify-end space-x-4">
-                <button onClick={onCancel}
-                        className="px-4 py-2 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300 transition-colors">Cancel
-                </button>
-                <button onClick={onConfirm}
-                        className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition-colors">Confirm
-                    Delete
-                </button>
-            </div>
-        </div>
-    </div>
-);
-
-const GuideCard = ({guide, onEdit, onDelete}) => (
-    <div
-        className="bg-white shadow-md rounded-lg p-6 border border-gray-200 h-full flex flex-col hover:shadow-xl transition-shadow duration-300">
-        {guide.imageUrl && (
-            <div className="mb-4">
-                <img src={guide.imageUrl} alt={guide.imageAlt || guide.title}
-                     className="w-full h-48 object-cover rounded-md mb-2"/>
-                {guide.imageCaption && <p className="text-sm text-gray-500 italic text-center">{guide.imageCaption}</p>}
-            </div>
-        )}
-        <h3 className="text-xl font-bold text-gray-900 mb-4">{guide.title}</h3>
-        <ol className="list-decimal space-y-4 pl-5 text-gray-700 flex-grow">
-            {guide.steps.map((step, index) => <li key={index}><StepContent step={step}/></li>)}
-        </ol>
-        <div className="mt-4 pt-4 border-t border-gray-200 flex justify-end space-x-2">
-            <button onClick={onEdit}
-                    className="px-3 py-1 bg-blue-500 text-white text-sm rounded hover:bg-blue-600 transition-colors">Edit
-            </button>
-            <button onClick={onDelete}
-                    className="px-3 py-1 bg-red-500 text-white text-sm rounded hover:bg-red-600 transition-colors">Delete
-            </button>
-        </div>
-    </div>
-);
-
-const RecipeCard = ({recipe, onEdit, onDelete}) => (
-    <div
-        className="bg-white shadow-md rounded-lg p-6 border border-gray-200 h-full flex flex-col hover:shadow-xl transition-shadow duration-300">
-        {recipe.imageUrl && (
-            <div className="mb-4">
-                <img src={recipe.imageUrl} alt={recipe.imageAlt || recipe.title}
-                     className="w-full h-48 object-cover rounded-md mb-2"/>
-                {recipe.imageCaption &&
-                    <p className="text-sm text-gray-500 italic text-center">{recipe.imageCaption}</p>}
-            </div>
-        )}
-        <h3 className="text-xl font-bold text-gray-900 mb-2">{recipe.title}</h3>
-        <div className="space-y-4 text-gray-700 flex-grow">
-            {recipe.steps.map((step, index) => <div key={index}><StepContent step={step}/></div>)}
-        </div>
-        <div className="mt-4 pt-4 border-t border-gray-200 flex justify-end space-x-2">
-            <button onClick={onEdit}
-                    className="px-3 py-1 bg-blue-500 text-white text-sm rounded hover:bg-blue-600 transition-colors">Edit
-            </button>
-            <button onClick={onDelete}
-                    className="px-3 py-1 bg-red-500 text-white text-sm rounded hover:bg-red-600 transition-colors">Delete
-            </button>
-        </div>
-    </div>
-);
-
-
-const ItemForm = ({item, type, onSubmit, onCancel}) => {
-    const isEditing = !!item;
+const GuideFormModal = ({ item, categories, onSubmit, onCancel }: { item?: GuideRecipe | null; categories: string[]; onSubmit: (data: Omit<GuideRecipe, 'id'>) => void; onCancel: () => void }) => {
+    const { t } = useTranslation();
     const [formData, setFormData] = useState({
+        category: item?.category || categories[0] || '',
+        type: item?.type || 'guide' as 'guide' | 'recipe',
         title: item?.title || '',
-        imageUrl: item?.imageUrl || '',
-        imageAlt: item?.imageAlt || '',
-        imageCaption: item?.imageCaption || '',
-        steps: item?.steps || []
+        content: item?.content || '',
+        imageUrl: item?.imageUrl || ''
     });
 
-    const handleChange = (e) => {
-        const {name, value} = e.target;
-        setFormData(prev => ({...prev, [name]: value}));
-    };
-
-    const addStep = () => {
-        // Add a new default step of type 'text'
-        setFormData(prev => ({...prev, steps: [...prev.steps, {type: 'text', content: ''}]}));
-    };
-
-    const updateStep = (index, field, value) => {
-        // A flexible function to update any property of a specific step
-        setFormData(prev => ({
-            ...prev,
-            steps: prev.steps.map((step, i) => i === index ? {...step, [field]: value} : step)
-        }));
-    };
-
-    const removeStep = (index) => {
-        setFormData(prev => ({...prev, steps: prev.steps.filter((_, i) => i !== index)}));
-    };
-
-    const handleSubmit = (e) => {
+    const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        const finalData = {...formData, steps: formData.steps.filter(step => step.content.trim() !== '')};
-        onSubmit(finalData);
+        onSubmit(formData);
     };
 
     return (
-        <div className="max-w-2xl mx-auto bg-white p-8 rounded-lg shadow-lg border">
-            <h2 className="text-2xl font-bold text-gray-900 mb-6">{isEditing ? `Edit ${type}` : `Create New ${type}`}</h2>
-            <form onSubmit={handleSubmit} className="space-y-4">
-                {/* Common metadata fields */}
-                <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Title</label>
-                    <input name="title" value={formData.title} onChange={handleChange}
-                           className="w-full p-2 border border-gray-300 rounded-md" required/>
-                </div>
-                <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Image URL</label>
-                    <input name="imageUrl" type="url" value={formData.imageUrl} onChange={handleChange}
-                           className="w-full p-2 border border-gray-300 rounded-md" placeholder="https://..."/>
-                </div>
-                <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Image Alt Text</label>
-                    <input name="imageAlt" value={formData.imageAlt} onChange={handleChange}
-                           className="w-full p-2 border border-gray-300 rounded-md"/>
-                </div>
-                <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Image Caption</label>
-                    <input name="imageCaption" value={formData.imageCaption} onChange={handleChange}
-                           className="w-full p-2 border border-gray-300 rounded-md"/>
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
+            <div className="bg-card rounded-xl shadow-2xl border border-border w-full max-w-4xl max-h-[90vh] overflow-y-auto animate-in zoom-in-95 duration-200">
+                <div className="p-6 border-b border-border flex justify-between items-center sticky top-0 bg-card z-10">
+                    <h2 className="text-2xl font-semibold text-foreground">
+                        {item ? t('guides.editItem') : t('guides.createNew')}
+                    </h2>
+                    <button onClick={onCancel} className="text-muted-foreground hover:text-foreground">
+                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
                 </div>
 
-                {/* Dynamic Steps Editor */}
-                <div className="border-t pt-4">
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Steps</label>
-                    <div className="space-y-4">
-                        {formData.steps.map((step, index) => (
-                            <div key={index} className="bg-gray-50 p-4 rounded-md border space-y-2">
-                                <div className="flex justify-between items-center">
-                                    <select value={step.type}
-                                            onChange={(e) => updateStep(index, 'type', e.target.value as StepType)}
-                                            className="p-2 border border-gray-300 rounded-md">
-                                        <option value="text">Text</option>
-                                        <option value="image">Image</option>
-                                        <option value="code">Code</option>
-                                    </select>
-                                    <button type="button" onClick={() => removeStep(index)}
-                                            className="px-3 py-2 text-red-600 hover:text-red-800 font-bold text-xl">&times;</button>
-                                </div>
-
-                                {step.type === 'text' && (
-                                    <textarea value={step.content}
-                                              onChange={(e) => updateStep(index, 'content', e.target.value)}
-                                              className="w-full p-2 border border-gray-300 rounded-md" rows={3}
-                                              placeholder="Enter text content..."/>
-                                )}
-                                {step.type === 'image' && (<div className="space-y-2">
-                                    <input type="url" value={step.content}
-                                           onChange={(e) => updateStep(index, 'content', e.target.value)}
-                                           className="w-full p-2 border border-gray-300 rounded-md"
-                                           placeholder="Image URL"/>
-                                    <input value={step.alt || ''}
-                                           onChange={(e) => updateStep(index, 'alt', e.target.value)}
-                                           className="w-full p-2 border border-gray-300 rounded-md"
-                                           placeholder="Alt Text"/>
-                                    <input value={step.caption || ''}
-                                           onChange={(e) => updateStep(index, 'caption', e.target.value)}
-                                           className="w-full p-2 border border-gray-300 rounded-md"
-                                           placeholder="Image Caption"/>
-                                </div>)}
-                                {step.type === 'code' && (<div className="space-y-2">
-                                    <textarea value={step.content}
-                                              onChange={(e) => updateStep(index, 'content', e.target.value)}
-                                              className="w-full p-2 border border-gray-300 rounded-md font-mono"
-                                              rows={6} placeholder="Enter code..."/>
-                                    <select value={step.language || 'javascript'}
-                                            onChange={(e) => updateStep(index, 'language', e.target.value)}
-                                            className="w-full p-2 border border-gray-300 rounded-md">
-                                        <option value="javascript">JavaScript</option>
-                                        <option value="python">Python</option>
-                                        <option value="java">Java</option>
-                                        <option value="html">HTML</option>
-                                        <option value="css">CSS</option>
-                                    </select>
-                                </div>)}
-                            </div>
-                        ))}
+                <form onSubmit={handleSubmit} className="p-6 space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label className="block text-sm font-medium text-foreground mb-2">{t('guides.category')} *</label>
+                            <CategorySelect
+                                categories={categories}
+                                value={formData.category}
+                                onChange={(val) => setFormData(prev => ({ ...prev, category: val }))}
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-foreground mb-2">{t('guides.type')} *</label>
+                            <select
+                                value={formData.type}
+                                onChange={(e) => setFormData(prev => ({ ...prev, type: e.target.value as 'guide' | 'recipe' }))}
+                                className="w-full px-4 py-2 rounded-md border border-input bg-background text-foreground focus:ring-2 focus:ring-ring focus:border-input transition-all outline-none"
+                            >
+                                <option value="guide">{t('guides.guide')}</option>
+                                <option value="recipe">{t('guides.recipe')}</option>
+                            </select>
+                        </div>
                     </div>
-                    <button type="button" onClick={addStep}
-                            className="text-blue-600 hover:text-blue-800 text-sm font-medium mt-4">+ Add Step
-                    </button>
-                </div>
 
-                <div className="flex space-x-4 pt-4 border-t">
-                    <button type="submit"
-                            className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">{isEditing ? 'Update' : 'Create'}</button>
-                    <button type="button" onClick={onCancel}
-                            className="px-4 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400">Cancel
-                    </button>
-                </div>
-            </form>
+                    <div>
+                        <label className="block text-sm font-medium text-foreground mb-2">{t('guides.titleLabel')} *</label>
+                        <input
+                            type="text"
+                            value={formData.title}
+                            onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
+                            className="w-full px-4 py-2 rounded-md border border-input bg-background text-foreground focus:ring-2 focus:ring-ring focus:border-input transition-all outline-none"
+                            placeholder="e.g., Setting Up Payment Integration"
+                            required
+                        />
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-medium text-foreground mb-2">{t('guides.coverImage')}</label>
+                        <input
+                            type="url"
+                            value={formData.imageUrl}
+                            onChange={(e) => setFormData(prev => ({ ...prev, imageUrl: e.target.value }))}
+                            className="w-full px-4 py-2 rounded-md border border-input bg-background text-foreground focus:ring-2 focus:ring-ring focus:border-input transition-all outline-none"
+                            placeholder="https://example.com/image.png"
+                        />
+                    </div>
+
+                    <MarkdownEditor
+                        value={formData.content}
+                        onChange={(val) => setFormData(prev => ({ ...prev, content: val }))}
+                        label={`${t('guides.content')} *`}
+                        height="400px"
+                    />
+
+                    <div className="flex justify-end space-x-3 pt-4 border-t border-border">
+                        <button
+                            type="button"
+                            onClick={onCancel}
+                            className="px-4 py-2 text-foreground bg-secondary hover:bg-secondary/80 rounded-md transition-colors font-medium"
+                        >
+                            {t('guides.cancel')}
+                        </button>
+                        <button
+                            type="submit"
+                            className="px-4 py-2 text-primary-foreground bg-primary hover:bg-primary/90 rounded-md shadow-sm transition-all font-medium"
+                        >
+                            {item ? t('guides.save') : t('common.create')}
+                        </button>
+                    </div>
+                </form>
+            </div>
         </div>
     );
 };
 
-
 const GuidesPage = () => {
-    const [guides, setGuides] = useState(guidesData.guides);
-    const [recipes, setRecipes] = useState(guidesData.recipes);
-    const [mode, setMode] = useState('view'); // 'view', 'create', 'edit'
-    const [editingItem, setEditingItem] = useState(null); // { type: 'guide' | 'recipe', data: Guide | Recipe }
-    const [showDeleteModal, setShowDeleteModal] = useState(null); // Stores { id, type } for deletion confirmation
+    const { t } = useTranslation();
+    const [items, setItems] = useState<GuideRecipe[]>(guidesData?.items as GuideRecipe[] || []);
+    const [selectedItem, setSelectedItem] = useState<GuideRecipe | null>(null);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [editingItem, setEditingItem] = useState<GuideRecipe | null>(null);
+    const [searchQuery, setSearchQuery] = useState('');
 
-    const handleCreateNew = (type) => {
-        setEditingItem({type, data: null});
-        setMode('create');
-    };
+    const { isAuthenticated: isAdmin } = useAuth();
 
-    const handleEditItem = (item, type) => {
-        setEditingItem({type, data: item});
-        setMode('edit');
-    };
+    // Initialize selected item
+    useEffect(() => {
+        if (items && items.length > 0 && !selectedItem) {
+            setSelectedItem(items[0]);
+        }
+    }, [items, selectedItem]);
 
-    const handleCancel = () => {
+    // Get unique categories
+    const categories = Array.from(new Set(items.map(item => item.category)));
+
+    // Group items by category
+    const groupedItems = categories.reduce((acc, category) => {
+        acc[category] = items.filter(item => item.category === category);
+        return acc;
+    }, {} as { [key: string]: GuideRecipe[] });
+
+    const filteredItems = items.filter(item =>
+        item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        item.content.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        item.category.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+
+    const displayGroupedItems = searchQuery ?
+        categories.reduce((acc, category) => {
+            const filtered = items.filter(item =>
+                item.category === category &&
+                (item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                    item.content.toLowerCase().includes(searchQuery.toLowerCase()))
+            );
+            if (filtered.length > 0) acc[category] = filtered;
+            return acc;
+        }, {} as { [key: string]: GuideRecipe[] })
+        : groupedItems;
+
+    const displayCategories = searchQuery ? Object.keys(displayGroupedItems) : categories;
+
+    const handleCreate = () => {
         setEditingItem(null);
-        setMode('view');
+        setIsModalOpen(true);
     };
 
-    const handleDeleteRequest = (id, type) => {
-        setShowDeleteModal({id, type});
+    const handleEdit = (item: GuideRecipe) => {
+        setEditingItem(item);
+        setIsModalOpen(true);
+    };
+
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [itemToDelete, setItemToDelete] = useState<string | null>(null);
+
+    const handleDeleteClick = (id: string) => {
+        setItemToDelete(id);
+        setIsDeleteModalOpen(true);
     };
 
     const handleConfirmDelete = () => {
-        if (!showDeleteModal) return;
-        const {id, type} = showDeleteModal;
+        if (itemToDelete) {
+            setItems(prev => prev.filter(item => item.id !== itemToDelete));
+            if (selectedItem?.id === itemToDelete) {
+                setSelectedItem(null);
+            }
+            setIsDeleteModalOpen(false);
+            setItemToDelete(null);
+        }
+    };
 
-        if (type === 'guide') {
-            setGuides(prev => prev.filter(g => g.id !== id));
+    const handleSubmit = (data: Omit<GuideRecipe, 'id'>) => {
+        if (editingItem) {
+            setItems(prev => prev.map(item => item.id === editingItem.id ? { ...item, ...data } : item));
+            setSelectedItem({ ...editingItem, ...data });
         } else {
-            setRecipes(prev => prev.filter(r => r.id !== id));
+            const newItem = { ...data, id: `item-${Date.now()}` };
+            setItems(prev => [...prev, newItem]);
+            setSelectedItem(newItem);
         }
-        setShowDeleteModal(null);
+        setIsModalOpen(false);
+        setEditingItem(null);
     };
 
-    const handleSubmit = (formData) => {
-        if (mode === 'create') {
-            const newItem = {...formData, id: `user-${Date.now()}`};
-            if (editingItem.type === 'guide') {
-                setGuides(prev => [...prev, newItem]);
-            } else {
-                setRecipes(prev => [...prev, newItem]);
-            }
-        } else if (mode === 'edit') {
-            const updatedItem = {...editingItem.data, ...formData};
-            if (editingItem.type === 'guide') {
-                setGuides(prev => prev.map(g => g.id === updatedItem.id ? updatedItem : g));
-            } else {
-                setRecipes(prev => prev.map(r => r.id === updatedItem.id ? updatedItem : r));
-            }
+    // Custom renderer for TOC support
+    const components = {
+        h1: ({ ...props }) => {
+            const id = props.children?.toString().toLowerCase().replace(/[^\w]+/g, '-') || '';
+            return <h1 id={id} className="scroll-mt-24" {...props} />;
+        },
+        h2: ({ ...props }) => {
+            const id = props.children?.toString().toLowerCase().replace(/[^\w]+/g, '-') || '';
+            return <h2 id={id} className="scroll-mt-24" {...props} />;
+        },
+        h3: ({ ...props }) => {
+            const id = props.children?.toString().toLowerCase().replace(/[^\w]+/g, '-') || '';
+            return <h3 id={id} className="scroll-mt-24" {...props} />;
         }
-        handleCancel();
-    };
-
-    const renderContent = () => {
-        if (mode === 'create' || mode === 'edit') {
-            return <ItemForm item={editingItem?.data} type={editingItem?.type} onSubmit={handleSubmit}
-                             onCancel={handleCancel}/>;
-        }
-
-        return (
-            <div className="space-y-16">
-                <section>
-                    <h2 className="text-3xl font-bold text-gray-900 mb-8">Guides</h2>
-                    {guides.length > 0 ? (
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                            {guides.map(guide => (
-                                <GuideCard key={guide.id} guide={guide} onEdit={() => handleEditItem(guide, 'guide')}
-                                           onDelete={() => handleDeleteRequest(guide.id, 'guide')}/>
-                            ))}
-                        </div>
-                    ) : (
-                        <p className="text-gray-500">No guides available. Try adding one!</p>
-                    )}
-                </section>
-                <section>
-                    <h2 className="text-3xl font-bold text-gray-900 mb-8">Recipes</h2>
-                    {recipes.length > 0 ? (
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                            {recipes.map(recipe => (
-                                <RecipeCard key={recipe.id} recipe={recipe}
-                                            onEdit={() => handleEditItem(recipe, 'recipe')}
-                                            onDelete={() => handleDeleteRequest(recipe.id, 'recipe')}/>
-                            ))}
-                        </div>
-                    ) : (
-                        <p className="text-gray-500">No recipes available. Try adding one!</p>
-                    )}
-                </section>
-            </div>
-        );
     };
 
     return (
-        <div className="bg-gray-50 min-h-screen">
-            {showDeleteModal && (
-                <ConfirmationModal
-                    message="Are you sure you want to delete this item? This action cannot be undone."
-                    onConfirm={handleConfirmDelete}
-                    onCancel={() => setShowDeleteModal(null)}
+        <div className="min-h-screen bg-background">
+            <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                {/* Header */}
+                <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4 border-b border-border pb-6">
+                    <div>
+                        <h1 className="text-3xl font-bold text-foreground tracking-tight mb-2">
+                            {t('guides.title')}
+                        </h1>
+                        <p className="text-lg text-muted-foreground">
+                            {t('guides.subtitle')}
+                        </p>
+                    </div>
+                    <div className="flex items-center space-x-4 w-full md:w-auto">
+                        <div className="relative flex-grow md:flex-grow-0 md:w-64">
+                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <svg className="h-5 w-5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                </svg>
+                            </div>
+                            <input
+                                type="text"
+                                className="block w-full pl-10 pr-3 py-2 border border-input rounded-md leading-5 bg-background text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-input transition-all shadow-sm"
+                                placeholder={`${t('common.search')} ${t('guides.title').toLowerCase()}...`}
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                            />
+                        </div>
+                        {isAdmin && (
+                            <button
+                                onClick={handleCreate}
+                                className="inline-flex items-center px-4 py-2 bg-primary text-primary-foreground font-medium rounded-md hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ring shadow-sm transition-all whitespace-nowrap"
+                            >
+                                <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
+                                </svg>
+                                {t('guides.createNew')}
+                            </button>
+                        )}
+                    </div>
+                </div>
+
+                {/* Main Content Layout */}
+                <div className="flex items-start">
+                    {/* Left Sidebar */}
+                    <GuidesSidebar
+                        categories={displayCategories}
+                        groupedItems={displayGroupedItems}
+                        selectedItem={selectedItem}
+                        onSelect={setSelectedItem}
+                    />
+
+                    {/* Center Content */}
+                    <main className="flex-1 min-w-0 px-4 md:px-8">
+                        {selectedItem ? (
+                            <div className="animate-in fade-in slide-in-from-bottom-4 duration-300">
+                                <div className="flex items-center gap-3 mb-6">
+                                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary/10 text-primary border border-primary/20">
+                                        {selectedItem.category}
+                                    </span>
+                                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-secondary text-secondary-foreground border border-border gap-1">
+                                        {selectedItem.type === 'guide' ? <BookOpen size={12} /> : <Terminal size={12} />}
+                                        {selectedItem.type === 'guide' ? 'Guide' : 'Recipe'}
+                                    </span>
+                                    {isAdmin && (
+                                        <div className="flex items-center space-x-2 ml-auto">
+                                            <button
+                                                onClick={() => handleEdit(selectedItem)}
+                                                className="text-sm text-muted-foreground hover:text-primary transition-colors flex items-center"
+                                            >
+                                                <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                                                </svg>
+                                                Edit
+                                            </button>
+                                            <button
+                                                onClick={() => handleDeleteClick(selectedItem.id)}
+                                                className="text-sm text-muted-foreground hover:text-destructive transition-colors flex items-center"
+                                            >
+                                                <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                                </svg>
+                                                Delete
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
+
+                                <h1 className="text-4xl font-bold text-foreground tracking-tight mb-8">
+                                    {selectedItem.title}
+                                </h1>
+
+                                {selectedItem.imageUrl && (
+                                    <div className="mb-8 rounded-lg overflow-hidden border border-border shadow-sm">
+                                        <img src={selectedItem.imageUrl} alt={selectedItem.title} className="w-full h-auto object-cover" />
+                                    </div>
+                                )}
+
+                                <div className="prose prose-lg dark:prose-invert max-w-none">
+                                    <ReactMarkdown
+                                        remarkPlugins={[remarkGfm]}
+                                        components={components}
+                                    >
+                                        {selectedItem.content}
+                                    </ReactMarkdown>
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="text-center py-20 bg-muted/20 rounded-lg border border-dashed border-border">
+                                <p className="text-muted-foreground text-lg">Select a guide or recipe to view details.</p>
+                            </div>
+                        )}
+                    </main>
+
+                    {/* Right Sidebar (TOC) */}
+                    {selectedItem && (
+                        <MarkdownTOC markdownContent={selectedItem.content} />
+                    )}
+                </div>
+            </div>
+
+            {/* Modal Form */}
+            {isModalOpen && (
+                <GuideFormModal
+                    item={editingItem}
+                    categories={categories}
+                    onSubmit={handleSubmit}
+                    onCancel={() => setIsModalOpen(false)}
                 />
             )}
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-                <header className="flex flex-col md:flex-row justify-between items-start md:items-center mb-12">
-                    <div>
-                        <h1 className="text-4xl font-bold text-gray-900 mb-2">Guides & Recipes for MCP Service</h1>
-                        <p className="text-xl text-gray-600">Interactive tutorials and code examples for Multi-Currency
-                            Pricing.</p>
-                    </div>
-                    {mode === 'view' && (
-                        <div className="flex space-x-2 mt-4 md:mt-0">
-                            <button onClick={() => handleCreateNew('guide')}
-                                    className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors whitespace-nowrap">+
-                                Add Guide
-                            </button>
-                            <button onClick={() => handleCreateNew('recipe')}
-                                    className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors whitespace-nowrap">+
-                                Add Recipe
-                            </button>
-                        </div>
-                    )}
-                </header>
-                <main>
-                    {renderContent()}
-                </main>
-            </div>
+
+            {/* Confirmation Modal */}
+            <ConfirmationModal
+                isOpen={isDeleteModalOpen}
+                title="Delete Item"
+                message="Are you sure you want to delete this item? This action cannot be undone."
+                confirmText="Delete"
+                isDestructive={true}
+                onConfirm={handleConfirmDelete}
+                onCancel={() => setIsDeleteModalOpen(false)}
+            />
         </div>
     );
 };

@@ -1,81 +1,87 @@
-import type {ZudokuConfig} from "zudoku";
+import type { ZudokuConfig } from "zudoku";
+import ChangelogPage from './src/ChangelogPage';
 import GuidesPage from "./src/GuidesPage";
-import { GitHubLoginButton } from "./src/GitHubLoginButton";
-import { GitHubCallback } from "./src/GitHubCallback";
-import { GitHubRouteGuard } from "./src/GitHubRouteGuard";
+import QnAPage from "./src/QnAPage";
+import { MockLoginButton } from "./src/MockLoginButton";
 import { EnvDebugger } from "./src/EnvDebugger";
+import { AskAIButton } from "./src/components/AskAI";
+import { GlobalAIModalManager } from "./src/components/GlobalAIModalManager";
+import { GlobalLoginModalManager } from "./src/components/GlobalLoginModalManager";
+import { LanguageSwitcher } from "./src/components/LanguageSwitcher";
+import './src/i18n';
+import {NavigationTranslator} from "./src/NavigationTranslator"; // Initialize i18n
 
 const config: ZudokuConfig = {
-    // GitHub OAuth Authentication via Auth0 (recommended approach)
-    // Note: You can use Auth0 as a proxy for GitHub OAuth
-    // Or use custom authentication via plugin
-    // For now, we'll use protected routes with custom auth handling
     site: {
         logo: {
-            src: {light: "/img.png", dark: "/img.png"},
+            src: { light: "/logo-light.svg", dark: "/logo-dark.svg" },
             alt: "Univapay Logo",
-            width: "130px",
+            width: "140px",
         },
     },
     navigation: [
         {
-            type: "custom-page",
-            path: "/auth/callback",
-            element: <GitHubCallback />,
+            type: "link",
+            to: "/api-en",
+            label: "API Reference (English)",
         },
         {
-            type: "category",
-            items: [
-                {
-                    type: "custom-page",
-                    path: "/guides",
-                    element: <GuidesPage/>,
-                },
-            ],
+            type: "link",
+            to: "/api-jp",
+            label: "API Reference (日本語)",
+        },
+        {
+            type: "custom-page",
+            path: "/guides",
+            element: <GuidesPage />,
             label: "Guides and Recipes",
         },
         {
-            type: "link",
-            to: "/api",
-            label: "API Reference (Public)",
-        },
-        {
-            type: "link",
-            to: "/api-private",
-            label: "API Reference (Private)",
-            // This will be hidden in navigation for non-authenticated users
-            // but the route protection will redirect them if they try to access directly
-        },
-        {
-            type: "link",
-            to: "/faq",
+            type: "custom-page",
+            path: "/faq",
+            element: <QnAPage />,
             label: "FAQ",
         },
         {
-            type: "link",
-            to: "/changelog",
+            type: "custom-page",
+            path: "/changelog",
+            element: <ChangelogPage />,
             label: "Changelog",
         },
     ],
-    redirects: [{from: "/", to: "/introduction"}],
+    redirects: [{ from: "/", to: "/guides" }],
 
     apis: [
         {
             type: "file",
-            input: "./apis/file1.yaml",
-            path: "/api",
+            input: "./apis/file.en.yaml",
+            path: "/api-en",
         },
         {
             type: "file",
-            input: "./apis/file2.yaml",
-            path: "/api-private",
+            input: "./apis/file.jp.yaml",
+            path: "/api-jp",
         },
     ],
     slots: {
-        "head-navigation-end": () => <GitHubLoginButton />,
+        "head-navigation-start": () => (
+            <div className="flex items-center gap-4 ml-4">
+                <LanguageSwitcher />
+            </div>
+        ),
+        "head-navigation-end": () => (
+            <div className="flex items-center gap-6">
+                <AskAIButton onClick={() => {
+                    window.dispatchEvent(new CustomEvent('openAIModal'));
+                }} />
+                <MockLoginButton />
+            </div>
+        ),
         "layout-before-head": () => (
             <>
-                <GitHubRouteGuard />
+                <NavigationTranslator />
+                <GlobalLoginModalManager />
+                <GlobalAIModalManager />
                 <EnvDebugger />
             </>
         ),
@@ -84,4 +90,3 @@ const config: ZudokuConfig = {
     },
 };
 export default config;
-
