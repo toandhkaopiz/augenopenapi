@@ -30,13 +30,8 @@ const config: ZudokuConfig = {
         },
         {
             type: "link",
-            to: "/api-en",
-            label: "API Reference (English)",
-        },
-        {
-            type: "link",
-            to: "/api-jp",
-            label: "API Reference (日本語)",
+            to: "/api",
+            label: "API Reference",
         },
         {
             type: "custom-page",
@@ -62,14 +57,15 @@ const config: ZudokuConfig = {
     apis: [
         {
             type: "file",
-            input: "./apis/file.en.yaml",
-            path: "/api-en",
-        },
-        {
-            type: "file",
-            input: "./apis/file.jp.yaml",
-            path: "/api-jp",
-        },
+            input: [
+                "./apis/file.en.yaml",
+                "./apis/file.jp.yaml",
+            ],
+            path: "/api",
+            options: {
+                showVersionSelect: "if-available", // Control version selector visibility
+            },
+        }
     ],
     slots: {
         "head-navigation-start": () => (
