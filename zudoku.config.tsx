@@ -12,6 +12,7 @@ import './src/i18n';
 import {NavigationTranslator} from "./src/NavigationTranslator"; // Initialize i18n
 
 const config: ZudokuConfig = {
+    basePath: "/augenopenapi",
     site: {
         logo: {
             src: { light: "/logo-light.svg", dark: "/logo-dark.svg" },
