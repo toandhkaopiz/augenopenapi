@@ -2,7 +2,7 @@
   "navigation": {
     "home": "Home",
     "apiReference": "API Reference",
-    "apiReferenceEnglish": "API Reference (English)",
+    "apiReferenceEnglish": "API Reference",
     "apiReferenceJapanese": "API Reference (Japanese)",
     "guides": "Guides and Recipes",
     "faq": "FAQ",
@@ -135,7 +135,7 @@
         "description": "Learn how to integrate and use our APIs with step-by-step guides and recipes"
       },
       "apiReferenceEn": {
-        "title": "API Reference (English)",
+        "title": "API Reference",
         "description": "Complete API documentation with endpoints, parameters, and examples"
       },
       "apiReferenceJp": {
