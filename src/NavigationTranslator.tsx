@@ -13,7 +13,6 @@ export const NavigationTranslator = () => {
         const navigationKeys: { [key: string]: string } = {
             "Home": "navigation.home",
             "API Reference": "navigation.apiReference",
-            "API Reference (English)": "navigation.apiReferenceEnglish",
             "API Reference (日本語)": "navigation.apiReferenceJapanese",
             "Guides and Recipes": "navigation.guides",
             "FAQ": "navigation.faq",
