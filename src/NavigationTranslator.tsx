@@ -11,6 +11,7 @@ export const NavigationTranslator = () => {
     useEffect(() => {
         // Map of original English text to translation keys
         const navigationKeys: { [key: string]: string } = {
+            "Home": "navigation.home",
             "API Reference": "navigation.apiReference",
             "API Reference (English)": "navigation.apiReferenceEnglish",
             "API Reference (日本語)": "navigation.apiReferenceJapanese",
@@ -75,6 +76,7 @@ export const NavigationTranslator = () => {
                                             nodeText === element.dataset.originalText ||
                                             Object.keys(navigationKeys).includes(nodeText) ||
                                             // Check if it's a known translation
+                                            nodeText === t('navigation.home') ||
                                             nodeText === t('navigation.apiReference') ||
                                             nodeText === t('navigation.apiReferenceEnglish') ||
                                             nodeText === t('navigation.apiReferenceJapanese') ||

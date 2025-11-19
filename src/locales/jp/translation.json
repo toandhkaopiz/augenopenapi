@@ -1,5 +1,6 @@
 {
   "navigation": {
+    "home": "ホーム",
     "apiReference": "APIリファレンス",
     "apiReferenceEnglish": "APIリファレンス (英語)",
     "apiReferenceJapanese": "APIリファレンス (日本語)",
