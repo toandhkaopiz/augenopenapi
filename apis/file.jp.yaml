@@ -1,7 +1,7 @@
 openapi: "3.1.0"
 info:
   title: マルチ通貨プライシング (MCP) サービス
-  version: "1.0"
+  version: "1.0-Japanese"
   description: |
     マルチ通貨プライシングサービスのAPIドキュメント
 paths:

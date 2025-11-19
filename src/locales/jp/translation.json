@@ -113,6 +113,57 @@
     "en": "English",
     "jp": "日本語",
     "switchTo": "切り替え"
+  },
+  "home": {
+    "pageTitle": "ホーム - 設計・開発ドキュメント",
+    "hero": {
+      "badge": "ドキュメントハブ",
+      "title1": "設計・開発",
+      "title2": "ドキュメント TOP",
+      "description": "API統合、ガイド、技術ドキュメントのための包括的なリソース。素晴らしいアプリケーションを構築するために必要なすべてがここにあります。",
+      "getStarted": "始める",
+      "viewApiDocs": "APIドキュメントを見る"
+    },
+    "resources": {
+      "title": "リソースを探索",
+      "subtitle": "包括的なドキュメントとリソースをナビゲート"
+    },
+    "cards": {
+      "usageGuide": {
+        "title": "使用ガイド",
+        "description": "ステップバイステップのガイドとレシピでAPIの統合と使用方法を学ぶ"
+      },
+      "apiReferenceEn": {
+        "title": "APIリファレンス (English)",
+        "description": "エンドポイント、パラメータ、例を含む完全なAPIドキュメント"
+      },
+      "apiReferenceJp": {
+        "title": "APIリファレンス (日本語)",
+        "description": "日本語での完全なAPIドキュメント"
+      },
+      "faq": {
+        "title": "よくある質問",
+        "description": "サービスに関するよくある質問への回答を見つける"
+      },
+      "changelog": {
+        "title": "変更履歴",
+        "description": "最新の変更、改善、新機能を常に把握"
+      },
+      "learnMore": "詳細を見る"
+    },
+    "features": {
+      "fastIntegration": {
+        "title": "高速統合",
+        "description": "クイックスタートガイドで数分で起動して実行"
+      },
+      "secureReliable": {
+        "title": "安全で信頼性が高い",
+        "description": "エンタープライズグレードのセキュリティと99.9%の稼働時間保証"
+      },
+      "support": {
+        "title": "24時間365日サポート",
+        "description": "私たちのチームがあなたの成功をサポートします"
+      }
+    }
   }
 }
-

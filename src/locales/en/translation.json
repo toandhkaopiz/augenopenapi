@@ -113,6 +113,57 @@
     "en": "English",
     "jp": "日本語",
     "switchTo": "Switch to"
+  },
+  "home": {
+    "pageTitle": "Home - Design and Development Documents",
+    "hero": {
+      "badge": "Documentation Hub",
+      "title1": "Design and Development",
+      "title2": "Documents TOP",
+      "description": "Your comprehensive resource for API integration, guides, and technical documentation. Everything you need to build amazing applications.",
+      "getStarted": "Get Started",
+      "viewApiDocs": "View API Docs"
+    },
+    "resources": {
+      "title": "Explore Resources",
+      "subtitle": "Navigate through our comprehensive documentation and resources"
+    },
+    "cards": {
+      "usageGuide": {
+        "title": "Usage Guide",
+        "description": "Learn how to integrate and use our APIs with step-by-step guides and recipes"
+      },
+      "apiReferenceEn": {
+        "title": "API Reference (English)",
+        "description": "Complete API documentation with endpoints, parameters, and examples"
+      },
+      "apiReferenceJp": {
+        "title": "API Reference (日本語)",
+        "description": "日本語での完全なAPIドキュメント"
+      },
+      "faq": {
+        "title": "FAQ",
+        "description": "Find answers to frequently asked questions about our services"
+      },
+      "changelog": {
+        "title": "Changelog",
+        "description": "Stay updated with the latest changes, improvements, and new features"
+      },
+      "learnMore": "Learn more"
+    },
+    "features": {
+      "fastIntegration": {
+        "title": "Fast Integration",
+        "description": "Get up and running in minutes with our quick start guides"
+      },
+      "secureReliable": {
+        "title": "Secure & Reliable",
+        "description": "Enterprise-grade security and 99.9% uptime guarantee"
+      },
+      "support": {
+        "title": "24/7 Support",
+        "description": "Our team is here to help you succeed"
+      }
+    }
   }
 }
-
