@@ -18,7 +18,7 @@ const config: ZudokuConfig = {
         logo: {
             src: { light: "/logo-light.svg", dark: "/logo-dark.svg" },
             alt: "Univapay Logo",
-            width: "140px",
+            width: "200px",
         },
     },
     navigation: [
