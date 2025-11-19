@@ -2,6 +2,7 @@ import type { ZudokuConfig } from "zudoku";
 import ChangelogPage from './src/ChangelogPage';
 import GuidesPage from "./src/GuidesPage";
 import QnAPage from "./src/QnAPage";
+import { HomePage } from "./src/HomePage";
 import { MockLoginButton } from "./src/MockLoginButton";
 import { EnvDebugger } from "./src/EnvDebugger";
 import { AskAIButton } from "./src/components/AskAI";
@@ -9,7 +10,7 @@ import { GlobalAIModalManager } from "./src/components/GlobalAIModalManager";
 import { GlobalLoginModalManager } from "./src/components/GlobalLoginModalManager";
 import { LanguageSwitcher } from "./src/components/LanguageSwitcher";
 import './src/i18n';
-import {NavigationTranslator} from "./src/NavigationTranslator"; // Initialize i18n
+import { NavigationTranslator } from "./src/NavigationTranslator"; // Initialize i18n
 
 const config: ZudokuConfig = {
     basePath: "/augenopenapi",
@@ -21,6 +22,12 @@ const config: ZudokuConfig = {
         },
     },
     navigation: [
+        {
+            type: "custom-page",
+            path: "/",
+            element: <HomePage />,
+            label: "Home",
+        },
         {
             type: "link",
             to: "/api-en",
@@ -50,7 +57,7 @@ const config: ZudokuConfig = {
             label: "Changelog",
         },
     ],
-    redirects: [{ from: "/", to: "/guides" }],
+
 
     apis: [
         {
