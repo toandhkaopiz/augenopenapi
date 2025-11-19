@@ -12,6 +12,8 @@ export const NavigationTranslator = () => {
         // Map of original English text to translation keys
         const navigationKeys: { [key: string]: string } = {
             "API Reference": "navigation.apiReference",
+            "API Reference (English)": "navigation.apiReferenceEnglish",
+            "API Reference (日本語)": "navigation.apiReferenceJapanese",
             "Guides and Recipes": "navigation.guides",
             "FAQ": "navigation.faq",
             "Changelog": "navigation.changelog",
@@ -74,6 +76,8 @@ export const NavigationTranslator = () => {
                                             Object.keys(navigationKeys).includes(nodeText) ||
                                             // Check if it's a known translation
                                             nodeText === t('navigation.apiReference') ||
+                                            nodeText === t('navigation.apiReferenceEnglish') ||
+                                            nodeText === t('navigation.apiReferenceJapanese') ||
                                             nodeText === t('navigation.guides') ||
                                             nodeText === t('navigation.faq') ||
                                             nodeText === t('navigation.changelog'))) {

@@ -1,6 +1,8 @@
 {
   "navigation": {
     "apiReference": "APIリファレンス",
+    "apiReferenceEnglish": "APIリファレンス (英語)",
+    "apiReferenceJapanese": "APIリファレンス (日本語)",
     "guides": "ガイドとレシピ",
     "faq": "よくある質問",
     "changelog": "変更履歴"
