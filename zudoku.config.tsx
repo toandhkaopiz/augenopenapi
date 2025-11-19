@@ -86,11 +86,8 @@ const config: ZudokuConfig = {
                 <NavigationTranslator />
                 <GlobalLoginModalManager />
                 <GlobalAIModalManager />
-                <EnvDebugger />
             </>
         ),
-        "footer-before": <div>Custom footer content</div>,
-        "page-header": <div>Config header</div>
     },
 };
 export default config;
