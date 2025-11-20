@@ -13,26 +13,69 @@ import { useTranslation } from 'react-i18next';
 interface QnAItem {
     id: string;
     category: string;
-    question: string;
-    answer: string;
+    question: { en: string; jp: string } | string;
+    answer: { en: string; jp: string } | string;
 }
+
+import { translateText } from './services/aiService';
+import { Sparkles } from 'lucide-react';
 
 const QnAFormModal = ({ item, categories, onSubmit, onCancel }: { item?: QnAItem | null; categories: string[]; onSubmit: (data: Omit<QnAItem, 'id'>) => void; onCancel: () => void }) => {
     const { t } = useTranslation();
+
+    // Helper to safely get string value from potentially bilingual field
+    const getInitialValue = (field: { en: string; jp: string } | string | undefined, lang: 'en' | 'jp') => {
+        if (!field) return '';
+        if (typeof field === 'string') return lang === 'en' ? field : '';
+        return field[lang] || '';
+    };
+
     const [formData, setFormData] = useState({
         category: item?.category || categories[0] || '',
-        question: item?.question || '',
-        answer: item?.answer || ''
+        questionEn: getInitialValue(item?.question, 'en'),
+        questionJp: getInitialValue(item?.question, 'jp'),
+        answerEn: getInitialValue(item?.answer, 'en'),
+        answerJp: getInitialValue(item?.answer, 'jp')
     });
+
+    const [activeTab, setActiveTab] = useState<'en' | 'jp'>('en');
+    const [isTranslating, setIsTranslating] = useState(false);
+
+    const handleTranslate = async () => {
+        setIsTranslating(true);
+        try {
+            if (activeTab === 'en') {
+                // Translate EN -> JP
+                const questionJp = await translateText(formData.questionEn, 'en', 'jp');
+                const answerJp = await translateText(formData.answerEn, 'en', 'jp');
+                setFormData(prev => ({ ...prev, questionJp, answerJp }));
+                setActiveTab('jp');
+            } else {
+                // Translate JP -> EN
+                const questionEn = await translateText(formData.questionJp, 'jp', 'en');
+                const answerEn = await translateText(formData.answerJp, 'jp', 'en');
+                setFormData(prev => ({ ...prev, questionEn, answerEn }));
+                setActiveTab('en');
+            }
+        } catch (error) {
+            console.error("Translation failed", error);
+        } finally {
+            setIsTranslating(false);
+        }
+    };
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        onSubmit(formData);
+        onSubmit({
+            category: formData.category,
+            question: { en: formData.questionEn, jp: formData.questionJp },
+            answer: { en: formData.answerEn, jp: formData.answerJp }
+        });
     };
 
     return (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
-            <div className="bg-card rounded-xl shadow-2xl border border-border w-full max-w-4xl max-h-[90vh] overflow-y-auto animate-in zoom-in-95 duration-200">
+            <div className="bg-card rounded-xl shadow-2xl border border-border w-full max-w-4xl max-h-[90vh] overflow-y-auto animate-in zoom-in-95 duration-200 flex flex-col">
                 <div className="p-6 border-b border-border flex justify-between items-center sticky top-0 bg-card z-10">
                     <h2 className="text-2xl font-semibold text-foreground">
                         {item ? t('qna.editQuestion') : t('qna.addQuestion')}
@@ -44,7 +87,7 @@ const QnAFormModal = ({ item, categories, onSubmit, onCancel }: { item?: QnAItem
                     </button>
                 </div>
 
-                <form onSubmit={handleSubmit} className="p-6 space-y-6">
+                <form onSubmit={handleSubmit} className="p-6 space-y-6 flex-1 overflow-y-auto">
                     <div>
                         <label className="block text-sm font-medium text-foreground mb-2">{t('qna.category')} *</label>
                         <CategorySelect
@@ -54,24 +97,90 @@ const QnAFormModal = ({ item, categories, onSubmit, onCancel }: { item?: QnAItem
                         />
                     </div>
 
-                    <div>
-                        <label className="block text-sm font-medium text-foreground mb-2">{t('qna.question')} *</label>
-                        <input
-                            type="text"
-                            value={formData.question}
-                            onChange={(e) => setFormData(prev => ({ ...prev, question: e.target.value }))}
-                            className="w-full px-4 py-2 rounded-md border border-input bg-background text-foreground focus:ring-2 focus:ring-ring focus:border-input transition-all outline-none"
-                            placeholder={t('qna.questionPlaceholder')}
-                            required
-                        />
+                    {/* Language Tabs & Translation */}
+                    <div className="flex items-center justify-between border-b border-border mb-4">
+                        <div className="flex space-x-1">
+                            <button
+                                type="button"
+                                onClick={() => setActiveTab('en')}
+                                className={`px-4 py-2 text-sm font-medium rounded-t-lg transition-colors ${activeTab === 'en'
+                                    ? 'bg-primary/10 text-primary border-b-2 border-primary'
+                                    : 'text-muted-foreground hover:text-foreground hover:bg-muted'}`}
+                            >
+                                English
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setActiveTab('jp')}
+                                className={`px-4 py-2 text-sm font-medium rounded-t-lg transition-colors ${activeTab === 'jp'
+                                    ? 'bg-primary/10 text-primary border-b-2 border-primary'
+                                    : 'text-muted-foreground hover:text-foreground hover:bg-muted'}`}
+                            >
+                                Japanese
+                            </button>
+                        </div>
+
+                        <button
+                            type="button"
+                            onClick={handleTranslate}
+                            disabled={isTranslating}
+                            className="group relative flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 rounded-full shadow-md transition-all hover:shadow-lg disabled:opacity-70 disabled:cursor-not-allowed overflow-hidden"
+                        >
+                            <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
+                            {isTranslating ? (
+                                <span className="animate-spin">⏳</span>
+                            ) : (
+                                <Sparkles size={16} className="animate-pulse" />
+                            )}
+                            <span className="relative">
+                                {t('common.translateTo')} {activeTab === 'en' ? 'Japanese' : 'English'}
+                            </span>
+                        </button>
                     </div>
 
-                    <MarkdownEditor
-                        value={formData.answer}
-                        onChange={(val) => setFormData(prev => ({ ...prev, answer: val }))}
-                        label={`${t('qna.answer')} *`}
-                        height="300px"
-                    />
+                    <div className={activeTab === 'en' ? 'block' : 'hidden'}>
+                        <div className="space-y-6">
+                            <div>
+                                <label className="block text-sm font-medium text-foreground mb-2">{t('qna.question')} (EN) *</label>
+                                <input
+                                    type="text"
+                                    value={formData.questionEn}
+                                    onChange={(e) => setFormData(prev => ({ ...prev, questionEn: e.target.value }))}
+                                    className="w-full px-4 py-2 rounded-md border border-input bg-background text-foreground focus:ring-2 focus:ring-ring focus:border-input transition-all outline-none"
+                                    placeholder={t('qna.questionPlaceholder')}
+                                    required={activeTab === 'en'}
+                                />
+                            </div>
+                            <MarkdownEditor
+                                value={formData.answerEn}
+                                onChange={(val) => setFormData(prev => ({ ...prev, answerEn: val }))}
+                                label={`${t('qna.answer')} (EN) *`}
+                                height="300px"
+                            />
+                        </div>
+                    </div>
+
+                    <div className={activeTab === 'jp' ? 'block' : 'hidden'}>
+                        <div className="space-y-6">
+                            <div>
+                                <label className="block text-sm font-medium text-foreground mb-2">{t('qna.question')} (JP) *</label>
+                                <input
+                                    type="text"
+                                    value={formData.questionJp}
+                                    onChange={(e) => setFormData(prev => ({ ...prev, questionJp: e.target.value }))}
+                                    className="w-full px-4 py-2 rounded-md border border-input bg-background text-foreground focus:ring-2 focus:ring-ring focus:border-input transition-all outline-none"
+                                    placeholder="e.g., 支払い統合の設定"
+                                    required={activeTab === 'jp'}
+                                />
+                            </div>
+                            <MarkdownEditor
+                                value={formData.answerJp}
+                                onChange={(val) => setFormData(prev => ({ ...prev, answerJp: val }))}
+                                label={`${t('qna.answer')} (JP) *`}
+                                height="300px"
+                            />
+                        </div>
+                    </div>
 
                     <div className="flex justify-end space-x-3 pt-4 border-t border-border">
                         <button
@@ -95,7 +204,7 @@ const QnAFormModal = ({ item, categories, onSubmit, onCancel }: { item?: QnAItem
 };
 
 const QnAPage = () => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const [items, setItems] = useState<QnAItem[]>(qnaData?.qna || []);
     const [selectedItem, setSelectedItem] = useState<QnAItem | null>(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -120,9 +229,14 @@ const QnAPage = () => {
         return acc;
     }, {} as { [key: string]: QnAItem[] });
 
+    const getLocalizedContent = (content: { en: string; jp: string } | string) => {
+        if (typeof content === 'string') return content;
+        return content[i18n.language as 'en' | 'jp'] || content['en'] || '';
+    };
+
     const filteredItems = items.filter(item =>
-        item.question.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.answer.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        getLocalizedContent(item.question).toLowerCase().includes(searchQuery.toLowerCase()) ||
+        getLocalizedContent(item.answer).toLowerCase().includes(searchQuery.toLowerCase()) ||
         item.category.toLowerCase().includes(searchQuery.toLowerCase())
     );
 
@@ -135,8 +249,8 @@ const QnAPage = () => {
         categories.reduce((acc, category) => {
             const filtered = items.filter(item =>
                 item.category === category &&
-                (item.question.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                    item.answer.toLowerCase().includes(searchQuery.toLowerCase()))
+                (getLocalizedContent(item.question).toLowerCase().includes(searchQuery.toLowerCase()) ||
+                    getLocalizedContent(item.answer).toLowerCase().includes(searchQuery.toLowerCase()))
             );
             if (filtered.length > 0) acc[category] = filtered;
             return acc;
@@ -288,7 +402,7 @@ const QnAPage = () => {
                                 </div>
 
                                 <h1 className="text-4xl font-bold text-foreground tracking-tight mb-8">
-                                    {selectedItem.question}
+                                    {getLocalizedContent(selectedItem.question)}
                                 </h1>
 
                                 <div className="prose prose-lg dark:prose-invert max-w-none">
@@ -296,7 +410,7 @@ const QnAPage = () => {
                                         remarkPlugins={[remarkGfm]}
                                         components={components}
                                     >
-                                        {selectedItem.answer}
+                                        {getLocalizedContent(selectedItem.answer)}
                                     </ReactMarkdown>
                                 </div>
                             </div>
@@ -309,7 +423,7 @@ const QnAPage = () => {
 
                     {/* Right Sidebar (TOC) */}
                     {selectedItem && (
-                        <MarkdownTOC markdownContent={selectedItem.answer} />
+                        <MarkdownTOC markdownContent={getLocalizedContent(selectedItem.answer)} />
                     )}
                 </div>
             </div>

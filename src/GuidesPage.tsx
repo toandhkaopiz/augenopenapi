@@ -12,8 +12,8 @@ interface GuideRecipe {
     id: string;
     category: string;
     type: 'guide' | 'recipe';
-    title: string;
-    content: string;
+    title: { en: string; jp: string } | string;
+    content: { en: string; jp: string } | string;
     imageUrl?: string;
 }
 
@@ -22,24 +22,69 @@ import { ConfirmationModal } from './components/ConfirmationModal';
 
 import { BookOpen, Terminal } from 'lucide-react';
 
+import { translateText } from './services/aiService';
+import { Sparkles, Languages } from 'lucide-react';
+
 const GuideFormModal = ({ item, categories, onSubmit, onCancel }: { item?: GuideRecipe | null; categories: string[]; onSubmit: (data: Omit<GuideRecipe, 'id'>) => void; onCancel: () => void }) => {
     const { t } = useTranslation();
+
+    // Helper to safely get string value from potentially bilingual field
+    const getInitialValue = (field: { en: string; jp: string } | string | undefined, lang: 'en' | 'jp') => {
+        if (!field) return '';
+        if (typeof field === 'string') return lang === 'en' ? field : '';
+        return field[lang] || '';
+    };
+
     const [formData, setFormData] = useState({
         category: item?.category || categories[0] || '',
         type: item?.type || 'guide' as 'guide' | 'recipe',
-        title: item?.title || '',
-        content: item?.content || '',
+        titleEn: getInitialValue(item?.title, 'en'),
+        titleJp: getInitialValue(item?.title, 'jp'),
+        contentEn: getInitialValue(item?.content, 'en'),
+        contentJp: getInitialValue(item?.content, 'jp'),
         imageUrl: item?.imageUrl || ''
     });
 
+    const [activeTab, setActiveTab] = useState<'en' | 'jp'>('en');
+    const [isTranslating, setIsTranslating] = useState(false);
+
+    const handleTranslate = async () => {
+        setIsTranslating(true);
+        try {
+            if (activeTab === 'en') {
+                // Translate EN -> JP
+                const titleJp = await translateText(formData.titleEn, 'en', 'jp');
+                const contentJp = await translateText(formData.contentEn, 'en', 'jp');
+                setFormData(prev => ({ ...prev, titleJp, contentJp }));
+                setActiveTab('jp');
+            } else {
+                // Translate JP -> EN
+                const titleEn = await translateText(formData.titleJp, 'jp', 'en');
+                const contentEn = await translateText(formData.contentJp, 'jp', 'en');
+                setFormData(prev => ({ ...prev, titleEn, contentEn }));
+                setActiveTab('en');
+            }
+        } catch (error) {
+            console.error("Translation failed", error);
+        } finally {
+            setIsTranslating(false);
+        }
+    };
+
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        onSubmit(formData);
+        onSubmit({
+            category: formData.category,
+            type: formData.type,
+            title: { en: formData.titleEn, jp: formData.titleJp },
+            content: { en: formData.contentEn, jp: formData.contentJp },
+            imageUrl: formData.imageUrl
+        });
     };
 
     return (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
-            <div className="bg-card rounded-xl shadow-2xl border border-border w-full max-w-4xl max-h-[90vh] overflow-y-auto animate-in zoom-in-95 duration-200">
+            <div className="bg-card rounded-xl shadow-2xl border border-border w-full max-w-4xl max-h-[90vh] overflow-y-auto animate-in zoom-in-95 duration-200 flex flex-col">
                 <div className="p-6 border-b border-border flex justify-between items-center sticky top-0 bg-card z-10">
                     <h2 className="text-2xl font-semibold text-foreground">
                         {item ? t('guides.editItem') : t('guides.createNew')}
@@ -51,7 +96,7 @@ const GuideFormModal = ({ item, categories, onSubmit, onCancel }: { item?: Guide
                     </button>
                 </div>
 
-                <form onSubmit={handleSubmit} className="p-6 space-y-6">
+                <form onSubmit={handleSubmit} className="p-6 space-y-6 flex-1 overflow-y-auto">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div>
                             <label className="block text-sm font-medium text-foreground mb-2">{t('guides.category')} *</label>
@@ -74,16 +119,89 @@ const GuideFormModal = ({ item, categories, onSubmit, onCancel }: { item?: Guide
                         </div>
                     </div>
 
-                    <div>
-                        <label className="block text-sm font-medium text-foreground mb-2">{t('guides.titleLabel')} *</label>
-                        <input
-                            type="text"
-                            value={formData.title}
-                            onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
-                            className="w-full px-4 py-2 rounded-md border border-input bg-background text-foreground focus:ring-2 focus:ring-ring focus:border-input transition-all outline-none"
-                            placeholder="e.g., Setting Up Payment Integration"
-                            required
-                        />
+                    {/* Language Tabs & Translation */}
+                    <div className="flex items-center justify-between border-b border-border mb-4">
+                        <div className="flex space-x-1">
+                            <button
+                                type="button"
+                                onClick={() => setActiveTab('en')}
+                                className={`px-4 py-2 text-sm font-medium rounded-t-lg transition-colors ${activeTab === 'en'
+                                    ? 'bg-primary/10 text-primary border-b-2 border-primary'
+                                    : 'text-muted-foreground hover:text-foreground hover:bg-muted'}`}
+                            >
+                                English
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setActiveTab('jp')}
+                                className={`px-4 py-2 text-sm font-medium rounded-t-lg transition-colors ${activeTab === 'jp'
+                                    ? 'bg-primary/10 text-primary border-b-2 border-primary'
+                                    : 'text-muted-foreground hover:text-foreground hover:bg-muted'}`}
+                            >
+                                Japanese
+                            </button>
+                        </div>
+
+                        <button
+                            type="button"
+                            onClick={handleTranslate}
+                            disabled={isTranslating}
+                            className="group relative flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 rounded-full shadow-md transition-all hover:shadow-lg disabled:opacity-70 disabled:cursor-not-allowed overflow-hidden"
+                        >
+                            <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
+                            {isTranslating ? (
+                                <span className="animate-spin">⏳</span>
+                            ) : (
+                                <Sparkles size={16} className="animate-pulse" />
+                            )}
+                            <span className="relative">
+                                {t('common.translateTo')} {activeTab === 'en' ? 'Japanese' : 'English'}
+                            </span>
+                        </button>
+                    </div>
+
+                    <div className={activeTab === 'en' ? 'block' : 'hidden'}>
+                        <div className="space-y-6">
+                            <div>
+                                <label className="block text-sm font-medium text-foreground mb-2">{t('guides.titleLabel')} (EN) *</label>
+                                <input
+                                    type="text"
+                                    value={formData.titleEn}
+                                    onChange={(e) => setFormData(prev => ({ ...prev, titleEn: e.target.value }))}
+                                    className="w-full px-4 py-2 rounded-md border border-input bg-background text-foreground focus:ring-2 focus:ring-ring focus:border-input transition-all outline-none"
+                                    placeholder="e.g., Setting Up Payment Integration"
+                                    required={activeTab === 'en'}
+                                />
+                            </div>
+                            <MarkdownEditor
+                                value={formData.contentEn}
+                                onChange={(val) => setFormData(prev => ({ ...prev, contentEn: val }))}
+                                label={`${t('guides.content')} (EN) *`}
+                                height="400px"
+                            />
+                        </div>
+                    </div>
+
+                    <div className={activeTab === 'jp' ? 'block' : 'hidden'}>
+                        <div className="space-y-6">
+                            <div>
+                                <label className="block text-sm font-medium text-foreground mb-2">{t('guides.titleLabel')} (JP) *</label>
+                                <input
+                                    type="text"
+                                    value={formData.titleJp}
+                                    onChange={(e) => setFormData(prev => ({ ...prev, titleJp: e.target.value }))}
+                                    className="w-full px-4 py-2 rounded-md border border-input bg-background text-foreground focus:ring-2 focus:ring-ring focus:border-input transition-all outline-none"
+                                    placeholder="e.g., 支払い統合の設定"
+                                    required={activeTab === 'jp'}
+                                />
+                            </div>
+                            <MarkdownEditor
+                                value={formData.contentJp}
+                                onChange={(val) => setFormData(prev => ({ ...prev, contentJp: val }))}
+                                label={`${t('guides.content')} (JP) *`}
+                                height="400px"
+                            />
+                        </div>
                     </div>
 
                     <div>
@@ -96,13 +214,6 @@ const GuideFormModal = ({ item, categories, onSubmit, onCancel }: { item?: Guide
                             placeholder="https://example.com/image.png"
                         />
                     </div>
-
-                    <MarkdownEditor
-                        value={formData.content}
-                        onChange={(val) => setFormData(prev => ({ ...prev, content: val }))}
-                        label={`${t('guides.content')} *`}
-                        height="400px"
-                    />
 
                     <div className="flex justify-end space-x-3 pt-4 border-t border-border">
                         <button
@@ -126,7 +237,7 @@ const GuideFormModal = ({ item, categories, onSubmit, onCancel }: { item?: Guide
 };
 
 const GuidesPage = () => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const [items, setItems] = useState<GuideRecipe[]>(guidesData?.items as GuideRecipe[] || []);
     const [selectedItem, setSelectedItem] = useState<GuideRecipe | null>(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -151,9 +262,14 @@ const GuidesPage = () => {
         return acc;
     }, {} as { [key: string]: GuideRecipe[] });
 
+    const getLocalizedContent = (content: { en: string; jp: string } | string) => {
+        if (typeof content === 'string') return content;
+        return content[i18n.language as 'en' | 'jp'] || content['en'] || '';
+    };
+
     const filteredItems = items.filter(item =>
-        item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.content.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        getLocalizedContent(item.title).toLowerCase().includes(searchQuery.toLowerCase()) ||
+        getLocalizedContent(item.content).toLowerCase().includes(searchQuery.toLowerCase()) ||
         item.category.toLowerCase().includes(searchQuery.toLowerCase())
     );
 
@@ -161,8 +277,8 @@ const GuidesPage = () => {
         categories.reduce((acc, category) => {
             const filtered = items.filter(item =>
                 item.category === category &&
-                (item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                    item.content.toLowerCase().includes(searchQuery.toLowerCase()))
+                (getLocalizedContent(item.title).toLowerCase().includes(searchQuery.toLowerCase()) ||
+                    getLocalizedContent(item.content).toLowerCase().includes(searchQuery.toLowerCase()))
             );
             if (filtered.length > 0) acc[category] = filtered;
             return acc;
@@ -318,12 +434,12 @@ const GuidesPage = () => {
                                 </div>
 
                                 <h1 className="text-4xl font-bold text-foreground tracking-tight mb-8">
-                                    {selectedItem.title}
+                                    {getLocalizedContent(selectedItem.title)}
                                 </h1>
 
                                 {selectedItem.imageUrl && (
                                     <div className="mb-8 rounded-lg overflow-hidden border border-border shadow-sm">
-                                        <img src={selectedItem.imageUrl} alt={selectedItem.title} className="w-full h-auto object-cover" />
+                                        <img src={selectedItem.imageUrl} alt={getLocalizedContent(selectedItem.title)} className="w-full h-auto object-cover" />
                                     </div>
                                 )}
 
@@ -332,7 +448,7 @@ const GuidesPage = () => {
                                         remarkPlugins={[remarkGfm]}
                                         components={components}
                                     >
-                                        {selectedItem.content}
+                                        {getLocalizedContent(selectedItem.content)}
                                     </ReactMarkdown>
                                 </div>
                             </div>
@@ -345,7 +461,7 @@ const GuidesPage = () => {
 
                     {/* Right Sidebar (TOC) */}
                     {selectedItem && (
-                        <MarkdownTOC markdownContent={selectedItem.content} />
+                        <MarkdownTOC markdownContent={getLocalizedContent(selectedItem.content)} />
                     )}
                 </div>
             </div>

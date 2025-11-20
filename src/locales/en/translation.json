@@ -108,7 +108,8 @@
     "error": "Error",
     "success": "Success",
     "required": "Required",
-    "optional": "Optional"
+    "optional": "Optional",
+    "translateTo": "Translate to"
   },
   "language": {
     "en": "English",

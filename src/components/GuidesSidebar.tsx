@@ -5,10 +5,12 @@ interface GuideRecipe {
     id: string;
     category: string;
     type: 'guide' | 'recipe';
-    title: string;
-    content: string;
+    title: { en: string; jp: string } | string;
+    content: { en: string; jp: string } | string;
     imageUrl?: string;
 }
+
+import { useTranslation } from 'react-i18next';
 
 interface GuidesSidebarProps {
     categories: string[];
@@ -18,7 +20,13 @@ interface GuidesSidebarProps {
 }
 
 export const GuidesSidebar: React.FC<GuidesSidebarProps> = ({ categories, groupedItems, selectedItem, onSelect }) => {
+    const { i18n } = useTranslation();
     const [collapsedCategories, setCollapsedCategories] = React.useState<Set<string>>(new Set());
+
+    const getLocalizedTitle = (title: { en: string; jp: string } | string) => {
+        if (typeof title === 'string') return title;
+        return title[i18n.language as 'en' | 'jp'] || title['en'] || '';
+    };
 
     const toggleCategory = (category: string) => {
         const newCollapsed = new Set(collapsedCategories);
@@ -65,7 +73,7 @@ export const GuidesSidebar: React.FC<GuidesSidebarProps> = ({ categories, groupe
                                                     <span className={`flex-shrink-0 transition-colors ${isSelected ? 'text-primary' : 'text-muted-foreground group-hover:text-foreground'}`}>
                                                         {item.type === 'guide' ? <BookOpen size={16} /> : <Terminal size={16} />}
                                                     </span>
-                                                    <span className="truncate">{item.title}</span>
+                                                    <span className="truncate">{getLocalizedTitle(item.title)}</span>
                                                 </button>
                                             </li>
                                         );

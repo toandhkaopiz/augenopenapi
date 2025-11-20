@@ -4,9 +4,11 @@ import { ChevronDown, ChevronRight } from 'lucide-react';
 interface QnAItem {
     id: string;
     category: string;
-    question: string;
-    answer: string;
+    question: { en: string; jp: string } | string;
+    answer: { en: string; jp: string } | string;
 }
+
+import { useTranslation } from 'react-i18next';
 
 interface QnASidebarProps {
     categories: string[];
@@ -16,7 +18,13 @@ interface QnASidebarProps {
 }
 
 export const QnASidebar: React.FC<QnASidebarProps> = ({ categories, groupedItems, selectedItem, onSelect }) => {
+    const { i18n } = useTranslation();
     const [collapsedCategories, setCollapsedCategories] = React.useState<Set<string>>(new Set());
+
+    const getLocalizedQuestion = (question: { en: string; jp: string } | string) => {
+        if (typeof question === 'string') return question;
+        return question[i18n.language as 'en' | 'jp'] || question['en'] || '';
+    };
 
     const toggleCategory = (category: string) => {
         const newCollapsed = new Set(collapsedCategories);
@@ -60,7 +68,7 @@ export const QnASidebar: React.FC<QnASidebarProps> = ({ categories, groupedItems
                                                         : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
                                                         }`}
                                                 >
-                                                    {item.question}
+                                                    {getLocalizedQuestion(item.question)}
                                                 </button>
                                             </li>
                                         );

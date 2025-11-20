@@ -232,4 +232,86 @@ You can also try rephrasing your question or asking about:
     };
 };
 
+// Mock translation service
+// Mock translation service
+export const translateText = async (text: string, from: 'en' | 'jp', to: 'en' | 'jp'): Promise<string> => {
+    // Simulate network delay
+    await new Promise(resolve => setTimeout(resolve, 1000 + Math.random() * 1000));
+
+    if (!text) return '';
+
+    // Dictionary for common terms in the demo
+    const dictionary: { [key: string]: string } = {
+        // Guides & Recipes
+        "Getting Started": "はじめに",
+        "Authentication": "認証",
+        "Webhooks": "ウェブフック",
+        "Pricing Tokens": "価格トークン",
+        "Currency Conversion": "通貨換算",
+        "Error Handling": "エラーハンドリング",
+        "Testing": "テスト",
+        "Guide": "ガイド",
+        "Recipe": "レシピ",
+        "Title": "タイトル",
+        "Content": "コンテンツ",
+        "Overview": "概要",
+        "Introduction": "導入",
+        "Setup": "セットアップ",
+        "Configuration": "設定",
+        "API Key": "APIキー",
+        "Merchant ID": "マーチャントID",
+        "Payment": "支払い",
+        "Integration": "統合",
+
+        // FAQ
+        "How do I reset my API key?": "APIキーをリセットするにはどうすればよいですか？",
+        "What currencies are supported?": "どの通貨がサポートされていますか？",
+        "How do I generate a pricing token?": "価格トークンはどのように生成しますか？",
+        "Is there a sandbox environment?": "サンドボックス環境はありますか？",
+        "How do I contact support?": "サポートへの連絡方法は？",
+
+        // Common phrases
+        "Learn how to integrate our API.": "APIの統合方法を学びましょう。",
+        "This guide covers the basics.": "このガイドでは基本事項を説明します。",
+        "Follow these steps to get started.": "以下の手順に従って始めてください。",
+        "For more information, see the documentation.": "詳細については、ドキュメントを参照してください。"
+    };
+
+    // Check for exact match in dictionary
+    if (to === 'jp' && dictionary[text]) {
+        return dictionary[text];
+    }
+
+    // Check for partial matches (case-insensitive)
+    if (to === 'jp') {
+        const lowerText = text.toLowerCase();
+        for (const [key, value] of Object.entries(dictionary)) {
+            if (lowerText === key.toLowerCase()) {
+                return value;
+            }
+        }
+
+        // Heuristic for "How to..." questions
+        if (lowerText.startsWith("how to")) {
+            return `「${text}」の方法について`;
+        }
+
+        // Heuristic for "What is..." questions
+        if (lowerText.startsWith("what is")) {
+            return `「${text}」とは何ですか`;
+        }
+
+        // Fallback for arbitrary text to look "more Japanese"
+        // Instead of just prepending [JP], we'll wrap it or use a placeholder if it's long
+        if (text.length > 50) {
+            return `【AI翻訳】\n${text}\n\n(ここにAIによる日本語訳が生成されます。デモ環境のため、実際の翻訳は行われませんが、本番環境では高精度の翻訳が提供されます。)`;
+        }
+
+        return `${text} (日本語訳)`;
+    } else {
+        // JP -> EN (Keep simple for now as user asked for "more japanese")
+        return `[EN] ${text} (Translated)`;
+    }
+};
+
 export type { Message, AIResponse };
