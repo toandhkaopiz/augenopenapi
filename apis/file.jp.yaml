@@ -371,7 +371,7 @@ components:
 
     MerchantSupportedCurrencies:
       type: object
-      description: Merchant-specific supported currency configuration
+      description: マーチャント固有のサポート通貨設定
       properties:
         brand:
           $ref: "#/components/schemas/Brand"
@@ -386,7 +386,7 @@ components:
 
     SupportedCurrencies:
       type: object
-      description: Platform-level supported currency configuration
+      description: プラットフォームレベルのサポート通貨設定
       properties:
         brand:
           $ref: "#/components/schemas/Brand"
@@ -400,15 +400,15 @@ components:
 
     EmptyBody:
       type: object
-      description: Empty request body placeholder
+      description: 空のリクエストボディプレースホルダー
 
     PlatformCurrencyConfiguration:
       type: object
-      description: Platform-level currency conversion settings
+      description: プラットフォームレベルの通貨換算設定
       properties:
         enabled:
           type: boolean
-          description: Global toggle for MCP support
+          description: MCPサポートのグローバル切り替え
           example: true
         payment_method:
           $ref: "#/components/schemas/PaymentMethod"
@@ -423,11 +423,11 @@ components:
 
     PlatformCurrencyConfigurationList:
       type: object
-      description: List of platform currency configurations
+      description: プラットフォーム通貨設定のリスト
       properties:
         has_more:
           type: boolean
-          description: Always false (no pagination support)
+          description: 常にfalse（ページネーション未対応）
           example: false
         items:
           type: array
@@ -436,11 +436,11 @@ components:
 
     MerchantCurrencyConfiguration:
       type: object
-      description: Merchant-specific currency conversion settings
+      description: マーチャント固有の通貨換算設定
       properties:
         enabled:
           type: boolean
-          description: Merchant-level toggle for MCP support
+          description: MCPサポートのマーチャントレベル切り替え
           example: true
         payment_method:
           $ref: "#/components/schemas/PaymentMethod"
@@ -450,17 +450,17 @@ components:
           $ref: "#/components/schemas/SourceCurrency"
         supported_currencies:
           type: array
-          description: Any missing currency-brand pair is considered disabled
+          description: 不足している通貨・ブランドペアは無効とみなされます
           items:
             $ref: "#/components/schemas/MerchantSupportedCurrencies"
 
     MerchantCurrencyConfigurationList:
       type: object
-      description: List of merchant currency configurations
+      description: マーチャント通貨設定のリスト
       properties:
         has_more:
           type: boolean
-          description: Always false (no pagination support)
+          description: 常にfalse（ページネーション未対応）
           example: false
         items:
           type: array
@@ -469,11 +469,11 @@ components:
 
     SupportedCurrenciesList:
       type: object
-      description: List of supported target currencies
+      description: サポートされているターゲット通貨のリスト
       properties:
         has_more:
           type: boolean
-          description: Always false (no pagination support)
+          description: 常にfalse（ページネーション未対応）
           example: false
         items:
           type: array
