@@ -22,7 +22,7 @@ paths:
         - configuration
       responses:
         "200":
-          description: Successful operation
+          description: 操作が成功しました
           content:
             application/json:
               schema:
@@ -36,8 +36,8 @@ paths:
 components:
   examples:
     MerchantCurrencyConfigurationAdmin:
-      summary: Merchant Configuration (Admin View)
-      description: Includes sensitive fee configuration details only visible to admins
+      summary: マーチャント設定（管理者ビュー）
+      description: 管理者のみに表示される機密性の高い手数料設定の詳細を含む
       value:
         enabled: true
         payment_method: "card"
@@ -50,8 +50,8 @@ components:
               type: "default"
 
     MerchantCurrencyConfigurationMerchant:
-      summary: Merchant Configuration (Merchant View)
-      description: Merchant-visible configuration without sensitive fee details
+      summary: マーチャント設定（マーチャントビュー）
+      description: 機密性の高い手数料詳細を含まないマーチャント表示用の設定
       value:
         enabled: true
         payment_method: "card"
@@ -62,8 +62,8 @@ components:
             currency: "aud"
 
     PlatformCurrencyConfigurationAdmin:
-      summary: Platform Configuration (Admin View)
-      description: Includes sensitive fee configuration details only visible to platform admins
+      summary: プラットフォーム設定（管理者ビュー）
+      description: プラットフォーム管理者のみに表示される機密性の高い手数料設定の詳細を含む
       value:
         enabled: true
         payment_method: "card"
@@ -77,8 +77,8 @@ components:
               markup_fee: 4
 
     PlatformCurrencyConfigurationMerchant:
-      summary: Platform Configuration (Merchant View)
-      description: Merchant-visible platform configuration without sensitive details
+      summary: プラットフォーム設定（マーチャントビュー）
+      description: 機密情報を含まないマーチャント表示用のプラットフォーム設定
       value:
         enabled: true
         payment_method: "card"
@@ -89,8 +89,8 @@ components:
             currency: "aud"
 
     PlatformCurrencyConfigurationListAdmin:
-      summary: Platform Configuration List (Admin View)
-      description: Full platform configuration including fee details for all services
+      summary: プラットフォーム設定リスト（管理者ビュー）
+      description: すべてのサービスの手数料詳細を含む完全なプラットフォーム設定
       value:
         has_more: false
         items:
@@ -106,8 +106,8 @@ components:
                   markup_fee: 4
 
     PlatformCurrencyConfigurationListMerchant:
-      summary: Platform Configuration List (Merchant View)
-      description: Merchant-visible platform configuration list without fee details
+      summary: プラットフォーム設定リスト（マーチャントビュー）
+      description: 手数料詳細を含まないマーチャント表示用のプラットフォーム設定リスト
       value:
         has_more: false
         items:
@@ -120,8 +120,8 @@ components:
                 currency: "aud"
 
     MerchantCurrencyConfigurationListAdmin:
-      summary: Merchant Configuration List (Admin View)
-      description: Full merchant configuration including fee details for all services
+      summary: マーチャント設定リスト（管理者ビュー）
+      description: すべてのサービスの手数料詳細を含む完全なマーチャント設定
       value:
         has_more: false
         items:
@@ -136,8 +136,8 @@ components:
                   type: "default"
 
     MerchantCurrencyConfigurationListMerchant:
-      summary: Merchant Configuration List (Merchant View)
-      description: Merchant's view of their own configuration without sensitive details
+      summary: マーチャント設定リスト（マーチャントビュー）
+      description: 機密詳細を含まないマーチャント自身の設定ビュー
       value:
         has_more: false
         items:
@@ -152,11 +152,11 @@ components:
   schemas:
     PricingList:
       type: object
-      description: List of generated pricing tokens for payment processing
+      description: 決済処理用に生成されたプライシングトークンのリスト
       properties:
         has_more:
           type: boolean
-          description: Always false (no pagination support)
+          description: 常にfalse（ページネーション未対応）
           example: false
         items:
           type: array
@@ -165,96 +165,96 @@ components:
 
     PricingToken:
       type: object
-      description: JWT token containing calculated pricing information
+      description: 算出された価格情報を含むJWTトークン
       properties:
         pricing_token:
           type: string
           format: jwt
-          description: Signed JWT for payment processing
+          description: 決済処理用の署名付きJWT
           example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiIzZmE4NWY2NC01NzE3LTQ1NjItYjNmYy0yYzk2M2Y2NmFmYTYiLCJuYW1lIjoid29ybGRwYXkgLSBsaXZlIC0gY3JlZGl0X2NhcmQgLSB2aXNhIC0ganB5IC0gdXNkIiwiaWF0IjoxNTE2MjM5MDIyLCJwYXltZW50X21ldGhvZCI6ImNhcmQiLCJnYXRld2F5Ijoid29ybGRfcGF5IiwibW9kZSI6ImxpdmUiLCJleHAiOjE1MTYyMzkwMjUsInNvdXJjZV9jdXJyZW5jeSI6ImpweSIsInNvdXJjZV9hbW91bnQiOiIxMDAwMDAiLCJzb3VyY2VfYW1vdW50X2Zvcm1hdHRlZCI6IjEwMDAwMCIsInRhcmdldF9jdXJyZW5jeSI6ImF1ZCIsInRhcmdldF9hbW91bnQiOiI2NzU3MTg4OTg0IiwidGFyZ2V0X2Ftb3VudF9mb3JtYXR0ZWQiOiI2NzQuNzEiLCJleGNoYW5nZV9yYXRlIjoiMC4wMDA2NDk3In0.JtAn0bP6mIBTkjmThEEmVQZ2RVRs3BCbOzKoIMUHSYA"
         pricing_information:
           type: object
-          description: Decoded token contents for verification
+          description: 検証用のデコードされたトークン内容
           properties:
             jti:
               type: string
               format: uuid
               example: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
-              description: JWT ID (Unique identifier for the token)
+              description: JWT ID（トークンの一意識別子）
             name:
               type: string
               example: "worldpay - live - credit_card - visa - jpy - usd"
-              description: Descriptive name of the payment configuration
+              description: 決済設定の説明的な名称
             iat:
               type: integer
               format: int64
               example: 1516239022
-              description: Issued at timestamp (seconds since epoch)
+              description: 発行時のタイムスタンプ（エポックからの秒数）
             payment_method:
               type: string
               example: "card"
-              description: Type of payment method used
+              description: 使用する決済方法のタイプ
             gateway:
               type: string
               example: "worldpay"
-              description: Payment gateway provider
+              description: 決済ゲートウェイプロバイダー
             mode:
               type: string
               example: "live"
-              description: Transaction mode (live/test)
+              description: トランザクションモード（本番/テスト）
             exp:
               type: integer
               format: int64
               example: 1516239025
-              description: Expiration timestamp (seconds since epoch)
+              description: 有効期限のタイムスタンプ（エポックからの秒数）
             source_currency:
               $ref: "#/components/schemas/SourceCurrency"
-              description: Original currency code (ISO 4217)
+              description: 元の通貨コード（ISO 4217）
             source_amount:
               type: string
               example: "100000"
-              description: Original amount in minor units (as string to preserve precision)
+              description: 最小単位での元の金額（精度を保持するための文字列形式）
             source_amount_formatted:
               type: string
               example: "100000"
-              description: Human-readable source amount
+              description: 人が読める形式の元の金額
             target_currency:
               $ref: "#/components/schemas/Currency"
-              description: Target currency code (ISO 4217)
+              description: ターゲット通貨コード（ISO 4217）
             target_amount:
               type: string
               example: "6757188984"
-              description: Converted amount in minor units (as string to preserve precision)
+              description: 最小単位での換算後の金額（精度を保持するための文字列形式）
             target_amount_formatted:
               type: string
               example: "674.71"
-              description: Human-readable target amount
+              description: 人が読める形式のターゲット金額
             exchange_rate:
               type: string
               example: "0.0006497"
-              description: Exchange rate applied (as string to preserve decimal precision)
+              description: 適用された為替レート（小数精度を保持するための文字列形式）
 
     SupportedService:
       type: object
-      description: Payment service supported by the MCP system
+      description: MCPシステムでサポートされている決済サービス
       properties:
         payment_method:
           $ref: "#/components/schemas/PaymentMethod"
-          description: Type of payment method supported
+          description: サポートされている決済方法のタイプ
         gateway:
           $ref: "#/components/schemas/Gateway"
-          description: Payment gateway provider
+          description: 決済ゲートウェイプロバイダー
         source_currency:
           $ref: "#/components/schemas/SourceCurrency"
-          description: Supported source currency
+          description: サポートされているソース通貨
 
     SupportServicesList:
       type: object
-      description: List of all services supported by the MCP system
+      description: MCPシステムでサポートされているすべてのサービスのリスト
       properties:
         has_more:
           type: boolean
-          description: Always false (no pagination support)
+          description: 常にfalse（ページネーション未対応）
           example: false
         items:
           type: array
@@ -263,46 +263,46 @@ components:
 
     PlatformId:
       type: string
-      description: Unique identifier for a platform
+      description: プラットフォームの一意識別子
       format: uuid
       example: "5e9c5d8e-0f8a-4b5c-bf3a-7d7c7d8e9f0a"
 
     MerchantId:
       type: string
-      description: Unique identifier for a merchant
+      description: マーチャントの一意識別子
       format: uuid
       example: "9f0a5e9c-0f8a-4b5c-bf3a-7d7c7d8e5e9c"
 
     PricingJti:
       type: string
-      description: Unique identifier for the pricing token
+      description: プライシングトークンの一意識別子
       format: uuid
       example: "ac99050c-c366-42d3-9cf1-e60f59d34e9d"
 
     Gateway:
       type: string
-      description: Payment gateway providers supported by the system
+      description: システムでサポートされている決済ゲートウェイプロバイダー
       enum:
         - worldpay
       example: "worldpay"
 
     PaymentMethod:
       type: string
-      description: Supported payment methods
+      description: サポートされている決済方法
       enum:
         - card
       example: "card"
 
     SourceCurrency:
       type: string
-      description: Original transaction currencies supported by gateways
+      description: ゲートウェイでサポートされている元のトランザクション通貨
       enum:
         - jpy
       example: "jpy"
 
     Currency:
       type: string
-      description: Target settlement currencies for payment processing
+      description: 決済処理のターゲット決済通貨
       enum:
         - aud
         - cad
@@ -321,7 +321,7 @@ components:
 
     Brand:
       type: string
-      description: Payment card brands supported by the system
+      description: システムでサポートされている決済カードブランド
       enum:
         - visa
         - master
@@ -332,30 +332,30 @@ components:
 
     MarkupFee:
       type: number
-      description: Markup fee percentage applied to transactions (e.g., 4.0 = 4%)
+      description: トランザクションに適用される手数料率（例：4.0 = 4%）
       example: 4.0
 
     PlatformCurrencyFeeConfigurationType:
       type: string
-      description: Supported fee configuration types at platform level
+      description: プラットフォームレベルでサポートされている手数料設定タイプ
       enum:
         - percent
         - not_supported
 
     PercentConfiguration:
       type: object
-      description: Percentage-based fee configuration
+      description: パーセンテージベースの手数料設定
       properties:
         type:
           type: string
           pattern: "percent"
         markup_fee:
-          description: Markup percentage (visible only to admins)
+          description: 手数料率（管理者のみ表示）
           $ref: "#/components/schemas/MarkupFee"
 
     NotSupportedConfiguration:
       type: object
-      description: Configuration indicating currency pair is disabled
+      description: 通貨ペアが無効であることを示す設定
       properties:
         type:
           type: string
@@ -363,7 +363,7 @@ components:
 
     DefaultConfiguration:
       type: object
-      description: Inherits fee configuration from platform settings
+      description: プラットフォーム設定から手数料設定を継承
       properties:
         type:
           type: string
