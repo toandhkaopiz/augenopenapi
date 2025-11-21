@@ -1,0 +1,1211 @@
+openapi: 3.0.3
+info:
+  title: E-commerce API
+  version: 1.2.0
+  description: 'これはストアフロント用の e-commerce API 仕様です。
+
+    これには、認証、製品の閲覧、カート、チェックアウトの操作が含まれます。
+
+    認証はトークンベースです。この API を自由に探索、テスト、モックしてください。
+
+
+    ## Changelog
+
+
+    ### Version 1.2.0 (2025-10-22)
+
+    - Enhanced OpenAPI compliance with operationIds and tags
+
+    - Added comprehensive examples for all responses
+
+    - Extracted inline schemas to reusable components
+
+    - Added ApiKeyAuth security scheme
+
+    - Improved parameter descriptions
+
+
+    ### Version 1.1.0 (2025-08-15)
+
+    - Added product filtering capabilities
+
+    - Enhanced cart management
+
+
+    ### Version 1.0.0 (2025-01-01)
+
+    - Initial release with core e-commerce features
+
+    '
+  contact:
+    name: API Support
+    email: api-support@demo-ecommerce.com
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+servers:
+- url: http://localhost:4010
+  description: Prism Mock サーバー (ローカル テスト)
+- url: https://api.demo-ecommerce.com/v1
+  description: 生産環境
+- url: https://api.staging.demo-ecommerce.com/v1
+  description: ステージング環境
+- url: https://api.dev.demo-ecommerce.com/v1
+  description: 開発環境
+tags:
+- name: Authentication
+  description: ユーザー認証および登録エンドポイント
+- name: Products
+  description: 製品カタログの閲覧・検索
+- name: Cart
+  description: ショッピングカート管理
+- name: Orders
+  description: 注文と履歴
+- name: Addresses
+  description: 配送先住所の管理
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT トークンベースの認証。 Authorization ヘッダーにトークンを含めます。
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: サーバー間通信のための API キー認証
+  schemas:
+    Product:
+      type: object
+      required:
+      - id
+      - name
+      - price
+      - stock
+      - category
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: eda5cbc1-a615-4da5-ae73-4a33a9acfb6a
+          description: 一意の製品識別子
+        name:
+          type: string
+          example: Wireless Bluetooth Headphones
+          description: 製品名
+        description:
+          type: string
+          example: Premium wireless headphones with noise cancellation and 30-hour battery life
+          description: 詳しい商品説明
+        price:
+          type: number
+          format: float
+          example: 91.37
+          description: 製品価格（米ドル）
+        category:
+          type: string
+          example: Electronics
+          description: 製品カテゴリー
+        image_url:
+          type: string
+          format: uri
+          example: https://dummyimage.com/766x809
+          description: 商品画像へのURL
+        stock:
+          type: integer
+          example: 94
+          description: 利用可能な在庫数
+        created_at:
+          type: string
+          format: date-time
+          example: '2025-01-15T10:30:00Z'
+          description: 製品作成のタイムスタンプ
+        updated_at:
+          type: string
+          format: date-time
+          example: '2025-10-20T14:25:00Z'
+          description: 製品の最終更新タイムスタンプ
+    CartItem:
+      type: object
+      required:
+      - product_id
+      - quantity
+      properties:
+        product_id:
+          type: string
+          format: uuid
+          example: eda5cbc1-a615-4da5-ae73-4a33a9acfb6a
+          description: カートに追加する商品のID
+        quantity:
+          type: integer
+          minimum: 1
+          example: 2
+          description: 製品の数量
+    CartItemResponse:
+      type: object
+      required:
+      - product_id
+      - quantity
+      - product
+      properties:
+        product_id:
+          type: string
+          format: uuid
+          example: eda5cbc1-a615-4da5-ae73-4a33a9acfb6a
+        quantity:
+          type: integer
+          example: 2
+        product:
+          $ref: '#/components/schemas/Product'
+        subtotal:
+          type: number
+          format: float
+          example: 182.74
+          description: 品目小計 (価格 * 数量)
+    Address:
+      type: object
+      required:
+      - line1
+      - city
+      - state
+      - postal_code
+      - country
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 7f3d8a2c-1b4e-4f5a-9c3d-6e1a9f2b4c8d
+          description: アドレス識別子 (サーバーによって返される)
+        line1:
+          type: string
+          example: 123 Main Street
+          description: 主な住所行
+        line2:
+          type: string
+          example: Apt 4B
+          description: セカンダリアドレス行（オプション）
+        city:
+          type: string
+          example: San Francisco
+          description: 都市名
+        state:
+          type: string
+          example: CA
+          description: 州または県のコード
+        postal_code:
+          type: string
+          example: '94102'
+          description: 郵便番号
+        country:
+          type: string
+          example: USA
+          description: 国名
+    Order:
+      type: object
+      required:
+      - id
+      - items
+      - total_amount
+      - status
+      - created_at
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 9c4f3a2b-5d6e-4a1f-8b3c-7e2f9a4b6c8d
+          description: 一意の注文識別子
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CartItemResponse'
+          description: 注文した商品のリスト
+        total_amount:
+          type: number
+          format: float
+          example: 205.99
+          description: 注文総額（USD）
+        status:
+          type: string
+          enum:
+          - pending
+          - confirmed
+          - shipped
+          - delivered
+          - cancelled
+          example: confirmed
+          description: 現在の注文状況
+        shipping_address:
+          $ref: '#/components/schemas/Address'
+        created_at:
+          type: string
+          format: date-time
+          example: '2025-10-22T15:30:00Z'
+          description: 注文作成のタイムスタンプ
+        updated_at:
+          type: string
+          format: date-time
+          example: '2025-10-22T15:30:00Z'
+          description: 注文の最終更新タイムスタンプ
+    RegisterRequest:
+      type: object
+      required:
+      - email
+      - password
+      properties:
+        email:
+          type: string
+          format: email
+          example: user@example.com
+          description: ユーザーのメールアドレス
+        password:
+          type: string
+          format: password
+          minLength: 8
+          example: SecureP@ssw0rd
+          description: ユーザーパスワード（8文字以上）
+        name:
+          type: string
+          example: John Doe
+          description: ユーザーのフルネーム (オプション)
+    RegisterResponse:
+      type: object
+      required:
+      - user_id
+      - token
+      properties:
+        user_id:
+          type: string
+          format: uuid
+          example: 1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d
+        token:
+          type: string
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+          description: JWT認証トークン
+        message:
+          type: string
+          example: User account created successfully
+    LoginRequest:
+      type: object
+      required:
+      - email
+      - password
+      properties:
+        email:
+          type: string
+          format: email
+          example: user@example.com
+        password:
+          type: string
+          example: SecureP@ssw0rd
+    LoginResponse:
+      type: object
+      required:
+      - token
+      - user_id
+      properties:
+        token:
+          type: string
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+          description: JWT認証トークン
+        user_id:
+          type: string
+          format: uuid
+          example: 1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d
+        expires_in:
+          type: integer
+          example: 3600
+          description: トークンの有効期限（秒）
+    CheckoutRequest:
+      type: object
+      required:
+      - address_id
+      - payment_method_id
+      properties:
+        address_id:
+          type: string
+          format: uuid
+          example: 7f3d8a2c-1b4e-4f5a-9c3d-6e1a9f2b4c8d
+          description: 配送先住所のID
+        payment_method_id:
+          type: string
+          format: uuid
+          example: 3b4c5d6e-7f8a-4b1c-9d2e-3f4a5b6c7d8e
+          description: 支払い方法のID
+    Error:
+      type: object
+      required:
+      - error
+      - message
+      properties:
+        error:
+          type: string
+          example: validation_error
+          description: エラーコード
+        message:
+          type: string
+          example: Invalid input parameters
+          description: 人間が読めるエラーメッセージ
+        details:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+              issue:
+                type: string
+          description: 詳細な検証エラー (オプション)
+paths:
+  /auth/register:
+    post:
+      tags:
+      - Authentication
+      summary: 新しいユーザーアカウントを作成する
+      description: '新しいユーザーアカウントをシステムに登録します。
+
+        登録が成功すると、JWT トークンを返します。
+
+        電子メールは一意であり、パスワードはセキュリティ要件を満たしている必要があります。
+
+        '
+      operationId: registerUser
+      requestBody:
+        required: true
+        description: ユーザー登録内容
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+            examples:
+              basic:
+                summary: 基本登録
+                value:
+                  email: newuser@example.com
+                  password: SecureP@ssw0rd
+              withName:
+                summary: フルネームでの登録
+                value:
+                  email: john.doe@example.com
+                  password: MyP@ssw0rd123
+                  name: John Doe
+      responses:
+        '201':
+          description: ユーザーが正常に作成されました
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegisterResponse'
+              examples:
+                success:
+                  summary: 登録成功
+                  value:
+                    user_id: 1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d
+                    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxYTJiM2M0ZC01ZTZmLTdhOGItOWMwZC0xZTJmM2E0YjVjNmQifQ.example
+                    message: User account created successfully
+        '400':
+          description: 無効な入力または電子メールがすでに存在します
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                emailExists:
+                  summary: メールアドレスはすでに登録されています
+                  value:
+                    error: duplicate_email
+                    message: Email address is already registered
+                invalidPassword:
+                  summary: 弱いパスワード
+                  value:
+                    error: validation_error
+                    message: Password must be at least 8 characters
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /auth/login:
+    post:
+      tags:
+      - Authentication
+      summary: ログインしてアクセストークンを取得する
+      description: '電子メールとパスワードでユーザーを認証します。
+
+        後続の認証されたリクエストに含める必要がある JWT トークンを返します。
+
+        '
+      operationId: loginUser
+      requestBody:
+        required: true
+        description: ユーザーのログイン認証情報
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            examples:
+              standard:
+                summary: 標準ログイン
+                value:
+                  email: user@example.com
+                  password: SecureP@ssw0rd
+      responses:
+        '200':
+          description: 認証に成功しました
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+              examples:
+                success:
+                  summary: ログイン成功
+                  value:
+                    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxYTJiM2M0ZCJ9.example
+                    user_id: 1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d
+                    expires_in: 3600
+        '401':
+          description: 未承認 - 無効な認証情報
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                invalidCredentials:
+                  summary: メールアドレスまたはパスワードが間違っています
+                  value:
+                    error: invalid_credentials
+                    message: Email or password is incorrect
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /products:
+    get:
+      tags:
+      - Products
+      summary: フィルターを使用してすべての製品をリストします
+      description: 'カタログから製品のリストを取得します。
+
+        カテゴリ、価格帯、検索条件によるフィルタリングをサポートします。
+
+        最適なパフォーマンスを得るために、結果はページ分割されます。
+
+        '
+      operationId: listProducts
+      parameters:
+      - name: category
+        in: query
+        required: false
+        description: カテゴリ名で製品をフィルタリングします
+        schema:
+          type: string
+          example: Electronics
+      - name: search
+        in: query
+        required: false
+        description: 名前または説明で製品を検索
+        schema:
+          type: string
+          example: wireless headphones
+      - name: min_price
+        in: query
+        required: false
+        description: 最低価格フィルター (包括的)
+        schema:
+          type: number
+          format: float
+          minimum: 0
+          example: 50.0
+      - name: max_price
+        in: query
+        required: false
+        description: 最大価格フィルター (包括的)
+        schema:
+          type: number
+          format: float
+          example: 200.0
+      - name: page
+        in: query
+        required: false
+        description: ページネーションのページ番号
+        schema:
+          type: integer
+          default: 1
+          minimum: 1
+          example: 1
+      - name: limit
+        in: query
+        required: false
+        description: ページあたりのアイテム数
+        schema:
+          type: integer
+          default: 20
+          minimum: 1
+          maximum: 100
+          example: 20
+      responses:
+        '200':
+          description: 製品一覧
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  products:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Product'
+                  total:
+                    type: integer
+                    example: 150
+                  page:
+                    type: integer
+                    example: 1
+                  limit:
+                    type: integer
+                    example: 20
+              examples:
+                productList:
+                  summary: サンプル商品一覧
+                  value:
+                    products:
+                    - id: eda5cbc1-a615-4da5-ae73-4a33a9acfb6a
+                      name: Wireless Bluetooth Headphones
+                      description: ノイズキャンセリング機能を備えたプレミアムワイヤレスヘッドフォン
+                      price: 91.37
+                      category: Electronics
+                      image_url: https://dummyimage.com/766x809
+                      stock: 94
+                      created_at: '2025-01-15T10:30:00Z'
+                      updated_at: '2025-10-20T14:25:00Z'
+                    - id: f2b3c4d5-6e7f-8a9b-0c1d-2e3f4a5b6c7d
+                      name: Smart Watch Series 5
+                      description: 高度なフィットネス追跡と健康モニタリング
+                      price: 299.99
+                      category: Electronics
+                      image_url: https://dummyimage.com/500x500
+                      stock: 45
+                      created_at: '2025-02-10T09:15:00Z'
+                      updated_at: '2025-10-21T11:00:00Z'
+                    total: 150
+                    page: 1
+                    limit: 20
+        '400':
+          description: 無効なクエリパラメータ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /products/{id}:
+    get:
+      tags:
+      - Products
+      summary: IDで製品の詳細を取得する
+      description: '特定の製品に関する詳細情報を取得します。
+
+        すべての製品の属性、価格、入手可能性が含まれます。
+
+        '
+      operationId: getProductById
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: 固有の製品識別子 (UUID 形式)
+        schema:
+          type: string
+          format: uuid
+          example: eda5cbc1-a615-4da5-ae73-4a33a9acfb6a
+      responses:
+        '200':
+          description: 製品詳細
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+              examples:
+                productDetails:
+                  summary: 商品詳細例
+                  value:
+                    id: eda5cbc1-a615-4da5-ae73-4a33a9acfb6a
+                    name: Wireless Bluetooth Headphones
+                    description: アクティブ ノイズ キャンセリングと 30 時間のバッテリー寿命を備えたプレミアム ワイヤレス ヘッドフォン
+                    price: 91.37
+                    category: Electronics
+                    image_url: https://dummyimage.com/766x809
+                    stock: 94
+                    created_at: '2025-01-15T10:30:00Z'
+                    updated_at: '2025-10-20T14:25:00Z'
+        '400':
+          description: 無効な製品 ID 形式
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 製品が見つかりません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                notFound:
+                  summary: 製品が見つかりません
+                  value:
+                    error: not_found
+                    message: Product with the specified ID does not exist
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /cart:
+    get:
+      tags:
+      - Cart
+      summary: 現在のユーザーのカートを取得する
+      description: '認証されたユーザーのショッピングカート内のすべてのアイテムを取得します。
+
+        Bearer トークンによる認証が必要です。
+
+        '
+      operationId: getCart
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: カートのアイテム
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/CartItemResponse'
+                  subtotal:
+                    type: number
+                    format: float
+                    example: 365.48
+              examples:
+                cartWithItems:
+                  summary: アイテムが入ったカート
+                  value:
+                    items:
+                    - product_id: eda5cbc1-a615-4da5-ae73-4a33a9acfb6a
+                      quantity: 2
+                      subtotal: 182.74
+                      product:
+                        id: eda5cbc1-a615-4da5-ae73-4a33a9acfb6a
+                        name: Wireless Bluetooth Headphones
+                        price: 91.37
+                        category: Electronics
+                        stock: 94
+                    subtotal: 182.74
+                emptyCart:
+                  summary: 空のカート
+                  value:
+                    items: []
+                    subtotal: 0
+        '401':
+          description: 権限がありません - 認証が必要です
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /cart/items:
+    post:
+      tags:
+      - Cart
+      summary: カートに商品を追加する
+      description: 'ユーザーのショッピング カートに製品を追加します。
+
+        すでにカート内に商品が存在する場合、数量が更新されます。
+
+        製品の在庫状況と在庫レベルを検証します。
+
+        '
+      operationId: addCartItem
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        description: 追加する商品と数量
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CartItem'
+            examples:
+              addItem:
+                summary: 製品をカートに追加する
+                value:
+                  product_id: eda5cbc1-a615-4da5-ae73-4a33a9acfb6a
+                  quantity: 2
+      responses:
+        '200':
+          description: 商品がカートに正常に追加されました
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Item added to cart
+                  cart_item:
+                    $ref: '#/components/schemas/CartItemResponse'
+              examples:
+                success:
+                  summary: 正常に追加されました
+                  value:
+                    message: Item added to cart
+                    cart_item:
+                      product_id: eda5cbc1-a615-4da5-ae73-4a33a9acfb6a
+                      quantity: 2
+                      subtotal: 182.74
+        '400':
+          description: カートの商品データが無効または在庫が不足しています
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                insufficientStock:
+                  summary: 在庫が足りない
+                  value:
+                    error: insufficient_stock
+                    message: Only 5 items available in stock
+        '401':
+          description: 権限がありません - 認証が必要です
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 製品が見つかりません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /checkout:
+    post:
+      tags:
+      - Orders
+      summary: チェックアウトして注文する
+      description: 'チェックアウトを処理し、現在のカートから注文を作成します。
+
+        配送先住所、支払い方法、製品の在庫状況を確認します。
+
+        注文が成功するとカートをクリアします。
+
+        '
+      operationId: checkoutOrder
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        description: 配送と支払いを含むチェックアウトの詳細
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckoutRequest'
+            examples:
+              checkout:
+                summary: 標準チェックアウト
+                value:
+                  address_id: 7f3d8a2c-1b4e-4f5a-9c3d-6e1a9f2b4c8d
+                  payment_method_id: 3b4c5d6e-7f8a-4b1c-9d2e-3f4a5b6c7d8e
+      responses:
+        '201':
+          description: 注文が正常に作成されました
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+              examples:
+                orderCreated:
+                  summary: 注文が正常に作成されました
+                  value:
+                    id: 9c4f3a2b-5d6e-4a1f-8b3c-7e2f9a4b6c8d
+                    items:
+                    - product_id: eda5cbc1-a615-4da5-ae73-4a33a9acfb6a
+                      quantity: 2
+                      subtotal: 182.74
+                      product:
+                        id: eda5cbc1-a615-4da5-ae73-4a33a9acfb6a
+                        name: Wireless Bluetooth Headphones
+                        price: 91.37
+                    total_amount: 205.99
+                    status: pending
+                    created_at: '2025-10-22T15:30:00Z'
+        '400':
+          description: 無効なチェックアウト データまたは空のカート
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                emptyCart:
+                  summary: カートは空です
+                  value:
+                    error: empty_cart
+                    message: Cannot checkout with an empty cart
+        '401':
+          description: 権限がありません - 認証が必要です
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 住所または支払い方法が見つかりません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 支払い処理に失敗しました
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                paymentFailed:
+                  summary: 支払いが拒否されました
+                  value:
+                    error: payment_failed
+                    message: Payment method was declined
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /orders:
+    get:
+      tags:
+      - Orders
+      summary: 過去の注文を一覧表示する
+      description: '認証されたユーザーの注文履歴を取得します。
+
+        逆の時系列順 (新しい順) で順序を返します。
+
+        大規模な注文履歴のページネーションをサポートします。
+
+        '
+      operationId: listOrders
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: status
+        in: query
+        required: false
+        description: 注文をステータスでフィルタリングする
+        schema:
+          type: string
+          enum:
+          - pending
+          - confirmed
+          - shipped
+          - delivered
+          - cancelled
+          example: delivered
+      - name: page
+        in: query
+        required: false
+        description: ページネーションのページ番号
+        schema:
+          type: integer
+          default: 1
+          minimum: 1
+      - name: limit
+        in: query
+        required: false
+        description: ページごとの注文数
+        schema:
+          type: integer
+          default: 20
+          minimum: 1
+          maximum: 100
+      responses:
+        '200':
+          description: 注文履歴
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  orders:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Order'
+                  total:
+                    type: integer
+                    example: 25
+                  page:
+                    type: integer
+                    example: 1
+              examples:
+                orderHistory:
+                  summary: ユーザーの注文履歴
+                  value:
+                    orders:
+                    - id: 9c4f3a2b-5d6e-4a1f-8b3c-7e2f9a4b6c8d
+                      total_amount: 205.99
+                      status: delivered
+                      created_at: '2025-10-15T15:30:00Z'
+                    - id: 8b3c4d5e-6f7a-4b1c-9d2e-3f4a5b6c7d8e
+                      total_amount: 449.99
+                      status: shipped
+                      created_at: '2025-10-20T10:15:00Z'
+                    total: 25
+                    page: 1
+        '401':
+          description: 権限がありません - 認証が必要です
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /orders/{orderId}:
+    get:
+      tags:
+      - Orders
+      summary: 注文の詳細を取得する
+      description: '特定の注文に関する詳細情報を取得します。
+
+        ユーザーは自分の注文のみにアクセスできます。
+
+        完全な注文情報、商品、配送の詳細が含まれます。
+
+        '
+      operationId: getOrderById
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: orderId
+        in: path
+        required: true
+        description: 一意の注文識別子 (UUID 形式)
+        schema:
+          type: string
+          format: uuid
+          example: 9c4f3a2b-5d6e-4a1f-8b3c-7e2f9a4b6c8d
+      responses:
+        '200':
+          description: 注文詳細
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+              examples:
+                orderDetail:
+                  summary: 注文の詳細を完了する
+                  value:
+                    id: 9c4f3a2b-5d6e-4a1f-8b3c-7e2f9a4b6c8d
+                    items:
+                    - product_id: eda5cbc1-a615-4da5-ae73-4a33a9acfb6a
+                      quantity: 2
+                      subtotal: 182.74
+                      product:
+                        id: eda5cbc1-a615-4da5-ae73-4a33a9acfb6a
+                        name: Wireless Bluetooth Headphones
+                        price: 91.37
+                        category: Electronics
+                    total_amount: 205.99
+                    status: delivered
+                    shipping_address:
+                      line1: 123 Main Street
+                      city: San Francisco
+                      state: CA
+                      postal_code: '94102'
+                      country: USA
+                    created_at: '2025-10-15T15:30:00Z'
+                    updated_at: '2025-10-18T09:45:00Z'
+        '401':
+          description: 権限がありません - 認証が必要です
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 禁止 - あなたの命令ではありません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                forbidden:
+                  summary: アクセスが拒否されました
+                  value:
+                    error: forbidden
+                    message: You do not have permission to access this order
+        '404':
+          description: 注文が見つかりません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /addresses:
+    get:
+      tags:
+      - Addresses
+      summary: 保存したアドレスを取得する
+      description: '認証されたユーザーが保存したすべての配送先住所を取得します。
+
+        アドレスは注文のチェックアウトに使用できます。
+
+        '
+      operationId: listAddresses
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: 保存されているアドレスのリスト
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Address'
+              examples:
+                addressList:
+                  summary: ユーザーの保存されたアドレス
+                  value:
+                  - id: 7f3d8a2c-1b4e-4f5a-9c3d-6e1a9f2b4c8d
+                    line1: 123 Main Street
+                    line2: Apt 4B
+                    city: San Francisco
+                    state: CA
+                    postal_code: '94102'
+                    country: USA
+                  - id: 2c3d4e5f-6a7b-4c1d-9e2f-3a4b5c6d7e8f
+                    line1: 456 Oak Avenue
+                    city: Los Angeles
+                    state: CA
+                    postal_code: '90001'
+                    country: USA
+        '401':
+          description: 権限がありません - 認証が必要です
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      tags:
+      - Addresses
+      summary: 新しいアドレスを追加する
+      description: '認証されたユーザーの新しい配送先住所を作成します。
+
+        保存する前にアドレスが検証されます。
+
+        '
+      operationId: createAddress
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        description: 保存する住所の詳細
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Address'
+            examples:
+              newAddress:
+                summary: 新しい配送先住所を追加
+                value:
+                  line1: 789 Pine Street
+                  line2: Suite 200
+                  city: Seattle
+                  state: WA
+                  postal_code: '98101'
+                  country: USA
+      responses:
+        '201':
+          description: アドレスが正常に追加されました
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Address added successfully
+                  address:
+                    $ref: '#/components/schemas/Address'
+              examples:
+                success:
+                  summary: アドレスが作成されました
+                  value:
+                    message: Address added successfully
+                    address:
+                      id: 4d5e6f7a-8b9c-4d1e-2f3a-4b5c6d7e8f9a
+                      line1: 789 Pine Street
+                      line2: Suite 200
+                      city: Seattle
+                      state: WA
+                      postal_code: '98101'
+                      country: USA
+        '400':
+          description: 無効な住所データ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                invalidData:
+                  summary: 検証エラー
+                  value:
+                    error: validation_error
+                    message: Invalid postal code format
+        '401':
+          description: 権限がありません - 認証が必要です
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'

@@ -1,0 +1,2036 @@
+openapi: 3.0.3
+info:
+  title: Social Media Platform API
+  version: 1.4.0
+  description: |
+    A comprehensive social media and blogging platform API.
+    Features include user profiles, posts, comments, likes, followers, messaging, and notifications.
+    JWT-based authentication required for most endpoints.
+    
+  contact:
+    name: Social Platform API Support
+    email: api-support@social-demo.com
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: http://localhost:4011
+    description: Prism Mock Server (Local Testing)
+  - url: https://api.social-demo.com/v1
+    description: Production environment
+  - url: https://api.staging.social-demo.com/v1
+    description: Staging environment
+  - url: https://api.dev.social-demo.com/v1
+    description: Development environment
+
+tags:
+  - name: Authentication
+    description: User authentication and registration
+  - name: Users
+    description: User profiles and account management
+  - name: Follow
+    description: Follow/unfollow users and view connections
+  - name: Posts
+    description: Create, read, update, and delete posts
+  - name: Likes
+    description: Like and unlike posts
+  - name: Comments
+    description: Comment on posts and manage comments
+  - name: Messages
+    description: Direct messaging between users
+  - name: Notifications
+    description: User notifications and alerts
+  - name: Search
+    description: Search for users and posts
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT authentication token. Include in Authorization header as "Bearer {token}"
+    
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: API Key for third-party app integrations
+
+  schemas:
+    User:
+      type: object
+      required: [id, username, email, created_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 123e4567-e89b-12d3-a456-426614174000
+          description: Unique user identifier
+        username:
+          type: string
+          example: johndoe
+          minLength: 3
+          maxLength: 30
+          description: Unique username
+        email:
+          type: string
+          format: email
+          example: john.doe@example.com
+          description: User email address
+        display_name:
+          type: string
+          example: John Doe
+          description: Display name
+        bio:
+          type: string
+          example: Software developer and coffee enthusiast
+          maxLength: 500
+          description: User biography
+        avatar_url:
+          type: string
+          format: uri
+          example: https://cdn.social-demo.com/avatars/johndoe.jpg
+          description: Profile picture URL
+        followers_count:
+          type: integer
+          example: 1523
+          description: Number of followers
+        following_count:
+          type: integer
+          example: 342
+          description: Number of users being followed
+        created_at:
+          type: string
+          format: date-time
+          example: "2024-11-15T10:30:00Z"
+          description: Account creation timestamp
+        verified:
+          type: boolean
+          example: false
+          description: Verified account status
+
+    Post:
+      type: object
+      required: [id, author_id, content, created_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 2a3b4c5d-6e7f-8a9b-0c1d-2e3f4a5b6c7d
+          description: Unique post identifier
+        author_id:
+          type: string
+          format: uuid
+          example: 123e4567-e89b-12d3-a456-426614174000
+          description: Author's user ID
+        author:
+          $ref: '#/components/schemas/User'
+        content:
+          type: string
+          example: Just launched my new project! Check it out 🚀
+          maxLength: 5000
+          description: Post content
+        media_urls:
+          type: array
+          items:
+            type: string
+            format: uri
+          example: [https://cdn.social-demo.com/media/post123.jpg]
+          description: Attached media URLs
+        likes_count:
+          type: integer
+          example: 42
+          description: Number of likes
+        comments_count:
+          type: integer
+          example: 7
+          description: Number of comments
+        shares_count:
+          type: integer
+          example: 3
+          description: Number of shares
+        created_at:
+          type: string
+          format: date-time
+          example: "2025-10-22T14:30:00Z"
+          description: Post creation timestamp
+        updated_at:
+          type: string
+          format: date-time
+          example: "2025-10-22T14:30:00Z"
+          description: Last update timestamp
+        tags:
+          type: array
+          items:
+            type: string
+          example: [coding, project, launch]
+          description: Post tags/hashtags
+
+    Comment:
+      type: object
+      required: [id, post_id, author_id, content, created_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 3b4c5d6e-7f8a-9b0c-1d2e-3f4a5b6c7d8e
+          description: Unique comment identifier
+        post_id:
+          type: string
+          format: uuid
+          example: 2a3b4c5d-6e7f-8a9b-0c1d-2e3f4a5b6c7d
+          description: Post ID this comment belongs to
+        author_id:
+          type: string
+          format: uuid
+          example: 123e4567-e89b-12d3-a456-426614174000
+          description: Comment author's user ID
+        author:
+          $ref: '#/components/schemas/User'
+        content:
+          type: string
+          example: Congratulations! Looks amazing!
+          maxLength: 2000
+          description: Comment content
+        likes_count:
+          type: integer
+          example: 5
+          description: Number of likes on comment
+        created_at:
+          type: string
+          format: date-time
+          example: "2025-10-22T15:00:00Z"
+          description: Comment creation timestamp
+        parent_comment_id:
+          type: string
+          format: uuid
+          nullable: true
+          example: null
+          description: Parent comment ID for nested replies
+
+    Message:
+      type: object
+      required: [id, sender_id, recipient_id, content, created_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 4c5d6e7f-8a9b-0c1d-2e3f-4a5b6c7d8e9f
+          description: Unique message identifier
+        sender_id:
+          type: string
+          format: uuid
+          example: 123e4567-e89b-12d3-a456-426614174000
+          description: Sender's user ID
+        recipient_id:
+          type: string
+          format: uuid
+          example: 987e6543-a21b-43c5-b654-321098765432
+          description: Recipient's user ID
+        content:
+          type: string
+          example: Hey, loved your recent post!
+          maxLength: 1000
+          description: Message content
+        read:
+          type: boolean
+          example: false
+          description: Message read status
+        created_at:
+          type: string
+          format: date-time
+          example: "2025-10-22T16:00:00Z"
+          description: Message sent timestamp
+
+    Notification:
+      type: object
+      required: [id, user_id, type, created_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 5d6e7f8a-9b0c-1d2e-3f4a-5b6c7d8e9f0a
+          description: Unique notification identifier
+        user_id:
+          type: string
+          format: uuid
+          example: 123e4567-e89b-12d3-a456-426614174000
+          description: User ID receiving the notification
+        type:
+          type: string
+          enum: [like, comment, follow, mention, message]
+          example: like
+          description: Notification type
+        content:
+          type: string
+          example: johndoe liked your post
+          description: Notification message
+        related_id:
+          type: string
+          format: uuid
+          example: 2a3b4c5d-6e7f-8a9b-0c1d-2e3f4a5b6c7d
+          description: ID of related entity (post, comment, etc.)
+        read:
+          type: boolean
+          example: false
+          description: Read status
+        created_at:
+          type: string
+          format: date-time
+          example: "2025-10-22T17:00:00Z"
+          description: Notification creation timestamp
+
+    RegisterRequest:
+      type: object
+      required: [username, email, password]
+      properties:
+        username:
+          type: string
+          minLength: 3
+          maxLength: 30
+          example: johndoe
+          description: Desired username
+        email:
+          type: string
+          format: email
+          example: john.doe@example.com
+          description: Email address
+        password:
+          type: string
+          format: password
+          minLength: 8
+          example: SecureP@ss123
+          description: Password (min 8 characters)
+        display_name:
+          type: string
+          example: John Doe
+          description: Display name (optional)
+
+    RegisterResponse:
+      type: object
+      required: [user, token]
+      properties:
+        user:
+          $ref: '#/components/schemas/User'
+        token:
+          type: string
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+          description: JWT authentication token
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          example: john.doe@example.com
+        password:
+          type: string
+          example: SecureP@ss123
+
+    LoginResponse:
+      type: object
+      required: [token, user]
+      properties:
+        token:
+          type: string
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+          description: JWT authentication token
+        user:
+          $ref: '#/components/schemas/User'
+
+    CreatePostRequest:
+      type: object
+      required: [content]
+      properties:
+        content:
+          type: string
+          maxLength: 5000
+          example: Just launched my new project! 🚀
+        media_urls:
+          type: array
+          items:
+            type: string
+            format: uri
+          maxItems: 10
+          example: [https://cdn.social-demo.com/media/image.jpg]
+        tags:
+          type: array
+          items:
+            type: string
+          maxItems: 10
+          example: [coding, project]
+
+    UpdatePostRequest:
+      type: object
+      properties:
+        content:
+          type: string
+          maxLength: 5000
+          example: Updated post content
+        tags:
+          type: array
+          items:
+            type: string
+          example: [coding, update]
+
+    CreateCommentRequest:
+      type: object
+      required: [content]
+      properties:
+        content:
+          type: string
+          maxLength: 2000
+          example: Great work on this!
+        parent_comment_id:
+          type: string
+          format: uuid
+          description: ID of parent comment for nested replies
+
+    SendMessageRequest:
+      type: object
+      required: [recipient_id, content]
+      properties:
+        recipient_id:
+          type: string
+          format: uuid
+          example: 987e6543-a21b-43c5-b654-321098765432
+        content:
+          type: string
+          maxLength: 1000
+          example: Hey, loved your recent post!
+
+    Conversation:
+      type: object
+      required: [user, last_message, unread_count]
+      properties:
+        user:
+          $ref: '#/components/schemas/User'
+        last_message:
+          $ref: '#/components/schemas/Message'
+        unread_count:
+          type: integer
+          example: 3
+
+    PaginatedUsers:
+      type: object
+      required: [users, total, page]
+      properties:
+        users:
+          type: array
+          items:
+            $ref: '#/components/schemas/User'
+        total:
+          type: integer
+          example: 150
+        page:
+          type: integer
+          example: 1
+
+    PaginatedPosts:
+      type: object
+      required: [posts, total, page]
+      properties:
+        posts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Post'
+        total:
+          type: integer
+          example: 245
+        page:
+          type: integer
+          example: 1
+
+    PaginatedComments:
+      type: object
+      required: [comments, total]
+      properties:
+        comments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Comment'
+        total:
+          type: integer
+          example: 28
+
+    PaginatedMessages:
+      type: object
+      required: [messages, total]
+      properties:
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/Message'
+        total:
+          type: integer
+          example: 45
+
+    PaginatedNotifications:
+      type: object
+      required: [notifications, total, unread_count]
+      properties:
+        notifications:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notification'
+        total:
+          type: integer
+          example: 120
+        unread_count:
+          type: integer
+          example: 15
+
+    SearchResults:
+      type: object
+      required: [total]
+      properties:
+        users:
+          type: array
+          items:
+            $ref: '#/components/schemas/User'
+        posts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Post'
+        total:
+          type: integer
+          example: 75
+
+    MessageResponse:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+          example: Operation completed successfully
+
+    Error:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+          example: validation_error
+          description: Error code
+        message:
+          type: string
+          example: Invalid input parameters
+          description: Human-readable error message
+        details:
+          type: object
+          additionalProperties: true
+          description: Additional error details
+
+paths:
+  /auth/register:
+    post:
+      tags:
+        - Authentication
+      summary: Register a new user account
+      description: |
+        Creates a new user account on the social platform.
+        Username and email must be unique.
+        Returns user profile and authentication token.
+      operationId: registerUser
+      requestBody:
+        required: true
+        description: User registration details
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+            examples:
+              newUser:
+                summary: New user registration
+                value:
+                  username: johndoe
+                  email: john.doe@example.com
+                  password: SecureP@ss123
+                  display_name: John Doe
+      responses:
+        '201':
+          description: User registered successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegisterResponse'
+              examples:
+                success:
+                  summary: Successful registration
+                  value:
+                    user:
+                      id: 123e4567-e89b-12d3-a456-426614174000
+                      username: johndoe
+                      email: john.doe@example.com
+                      display_name: John Doe
+                      followers_count: 0
+                      following_count: 0
+                      verified: false
+                      created_at: "2025-10-22T10:00:00Z"
+                    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.example
+        '400':
+          description: Invalid input or username/email already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                usernameExists:
+                  summary: Username already taken
+                  value:
+                    error: duplicate_username
+                    message: Username is already taken
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /auth/login:
+    post:
+      tags:
+        - Authentication
+      summary: Login and receive access token
+      description: |
+        Authenticates a user with email and password.
+        Returns JWT token for use in subsequent requests.
+      operationId: loginUser
+      requestBody:
+        required: true
+        description: Login credentials
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            examples:
+              login:
+                summary: User login
+                value:
+                  email: john.doe@example.com
+                  password: SecureP@ss123
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+              examples:
+                success:
+                  summary: Successful login
+                  value:
+                    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.example
+                    user:
+                      id: 123e4567-e89b-12d3-a456-426614174000
+                      username: johndoe
+                      email: john.doe@example.com
+        '401':
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                invalidCredentials:
+                  summary: Wrong credentials
+                  value:
+                    error: invalid_credentials
+                    message: Email or password is incorrect
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /users/{username}:
+    get:
+      tags:
+        - Users
+      summary: Get user profile by username
+      description: |
+        Retrieves public profile information for a user.
+        Returns user details, follower counts, and verification status.
+      operationId: getUserProfile
+      parameters:
+        - name: username
+          in: path
+          required: true
+          description: Username to look up
+          schema:
+            type: string
+            example: johndoe
+      responses:
+        '200':
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+              examples:
+                userProfile:
+                  summary: User profile data
+                  value:
+                    id: 123e4567-e89b-12d3-a456-426614174000
+                    username: johndoe
+                    display_name: John Doe
+                    bio: Software developer and coffee enthusiast
+                    avatar_url: https://cdn.social-demo.com/avatars/johndoe.jpg
+                    followers_count: 1523
+                    following_count: 342
+                    verified: false
+                    created_at: "2024-11-15T10:30:00Z"
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /users/{username}/follow:
+    post:
+      tags:
+        - Follow
+      summary: Follow a user
+      description: |
+        Adds a user to your following list.
+        The followed user will see you in their followers list.
+      operationId: followUser
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: username
+          in: path
+          required: true
+          description: Username to follow
+          schema:
+            type: string
+            example: janedoe
+      responses:
+        '200':
+          description: Successfully followed user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+              examples:
+                success:
+                  summary: Follow successful
+                  value:
+                    message: Successfully followed user
+        '400':
+          description: Cannot follow yourself or already following
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    delete:
+      tags:
+        - Follow
+      summary: Unfollow a user
+      description: |
+        Removes a user from your following list.
+      operationId: unfollowUser
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: username
+          in: path
+          required: true
+          description: Username to unfollow
+          schema:
+            type: string
+            example: janedoe
+      responses:
+        '200':
+          description: Successfully unfollowed user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+              examples:
+                success:
+                  summary: Unfollow successful
+                  value:
+                    message: Successfully unfollowed user
+        '400':
+          description: Not following this user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /users/{username}/followers:
+    get:
+      tags:
+        - Follow
+      summary: Get list of user's followers
+      description: |
+        Retrieves a paginated list of users following the specified user.
+      operationId: getUserFollowers
+      parameters:
+        - name: username
+          in: path
+          required: true
+          description: Username to get followers for
+          schema:
+            type: string
+            example: johndoe
+        - name: page
+          in: query
+          required: false
+          description: Page number for pagination
+          schema:
+            type: integer
+            default: 1
+            minimum: 1
+        - name: limit
+          in: query
+          required: false
+          description: Number of results per page
+          schema:
+            type: integer
+            default: 20
+            minimum: 1
+            maximum: 100
+      responses:
+        '200':
+          description: List of followers
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedUsers'
+              examples:
+                followers:
+                  summary: User followers
+                  value:
+                    users:
+                      - id: 987e6543-a21b-43c5-b654-321098765432
+                        username: janedoe
+                        display_name: Jane Doe
+                        followers_count: 850
+                    total: 1523
+                    page: 1
+        '400':
+          description: Invalid pagination parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /users/{username}/following:
+    get:
+      tags:
+        - Follow
+      summary: Get list of users that this user follows
+      description: |
+        Retrieves a paginated list of users that the specified user is following.
+      operationId: getUserFollowing
+      parameters:
+        - name: username
+          in: path
+          required: true
+          description: Username to get following list for
+          schema:
+            type: string
+            example: johndoe
+        - name: page
+          in: query
+          required: false
+          description: Page number for pagination
+          schema:
+            type: integer
+            default: 1
+            minimum: 1
+        - name: limit
+          in: query
+          required: false
+          description: Number of results per page
+          schema:
+            type: integer
+            default: 20
+            minimum: 1
+            maximum: 100
+      responses:
+        '200':
+          description: List of following
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedUsers'
+              examples:
+                following:
+                  summary: Users being followed
+                  value:
+                    users:
+                      - id: 987e6543-a21b-43c5-b654-321098765432
+                        username: janedoe
+                        display_name: Jane Doe
+                    total: 342
+                    page: 1
+        '400':
+          description: Invalid pagination parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /posts:
+    get:
+      tags:
+        - Posts
+      summary: Get feed of posts
+      description: |
+        Retrieves a feed of posts from all users.
+        Can be filtered by tag and author.
+        Results are paginated and returned in reverse chronological order.
+      operationId: listPosts
+      parameters:
+        - name: page
+          in: query
+          required: false
+          description: Page number for pagination
+          schema:
+            type: integer
+            default: 1
+            minimum: 1
+        - name: limit
+          in: query
+          required: false
+          description: Number of posts per page
+          schema:
+            type: integer
+            default: 20
+            minimum: 1
+            maximum: 50
+        - name: tag
+          in: query
+          required: false
+          description: Filter by tag
+          schema:
+            type: string
+            example: coding
+        - name: author
+          in: query
+          required: false
+          description: Filter by author username
+          schema:
+            type: string
+            example: johndoe
+      responses:
+        '200':
+          description: List of posts
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPosts'
+              examples:
+                postFeed:
+                  summary: Post feed
+                  value:
+                    posts:
+                      - id: 2a3b4c5d-6e7f-8a9b-0c1d-2e3f4a5b6c7d
+                        author_id: 123e4567-e89b-12d3-a456-426614174000
+                        content: Just launched my new project! 🚀
+                        likes_count: 42
+                        comments_count: 7
+                        shares_count: 3
+                        tags: [coding, project, launch]
+                        created_at: "2025-10-22T14:30:00Z"
+                    total: 245
+                    page: 1
+        '400':
+          description: Invalid query parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    post:
+      tags:
+        - Posts
+      summary: Create a new post
+      description: |
+        Creates a new post on the platform.
+        Supports text content, media attachments, and tags.
+      operationId: createPost
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        description: Post content and metadata
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePostRequest'
+            examples:
+              newPost:
+                summary: Create a post
+                value:
+                  content: Just launched my new project! Check it out 🚀
+                  tags: [coding, project, launch]
+      responses:
+        '201':
+          description: Post created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+              examples:
+                createdPost:
+                  summary: Created post
+                  value:
+                    id: 2a3b4c5d-6e7f-8a9b-0c1d-2e3f4a5b6c7d
+                    author_id: 123e4567-e89b-12d3-a456-426614174000
+                    content: Just launched my new project! Check it out 🚀
+                    likes_count: 0
+                    comments_count: 0
+                    shares_count: 0
+                    tags: [coding, project, launch]
+                    created_at: "2025-10-22T14:30:00Z"
+        '400':
+          description: Invalid post data or content too long
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /posts/{postId}:
+    get:
+      tags:
+        - Posts
+      summary: Get a specific post by ID
+      description: |
+        Retrieves detailed information about a specific post.
+        Includes author information, engagement metrics, and tags.
+      operationId: getPostById
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          description: Post identifier
+          schema:
+            type: string
+            format: uuid
+            example: 2a3b4c5d-6e7f-8a9b-0c1d-2e3f4a5b6c7d
+      responses:
+        '200':
+          description: Post details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+              examples:
+                postDetail:
+                  summary: Post with details
+                  value:
+                    id: 2a3b4c5d-6e7f-8a9b-0c1d-2e3f4a5b6c7d
+                    author_id: 123e4567-e89b-12d3-a456-426614174000
+                    content: Just launched my new project! 🚀
+                    likes_count: 42
+                    comments_count: 7
+                    tags: [coding, project]
+                    created_at: "2025-10-22T14:30:00Z"
+        '400':
+          description: Invalid post ID format
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Post not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    put:
+      tags:
+        - Posts
+      summary: Update your own post
+      description: |
+        Updates the content or tags of your own post.
+        Only the post author can update their posts.
+      operationId: updatePost
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          description: Post identifier
+          schema:
+            type: string
+            format: uuid
+            example: 2a3b4c5d-6e7f-8a9b-0c1d-2e3f4a5b6c7d
+      requestBody:
+        required: true
+        description: Updated post content
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdatePostRequest'
+            examples:
+              updateContent:
+                summary: Update post
+                value:
+                  content: Updated project announcement with new features! 🚀
+                  tags: [coding, project, update]
+      responses:
+        '200':
+          description: Post updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+              examples:
+                updatedPost:
+                  summary: Updated post
+                  value:
+                    id: 2a3b4c5d-6e7f-8a9b-0c1d-2e3f4a5b6c7d
+                    content: Updated project announcement with new features! 🚀
+                    tags: [coding, project, update]
+                    updated_at: "2025-10-22T15:00:00Z"
+        '400':
+          description: Invalid post data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Not your post
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Post not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    delete:
+      tags:
+        - Posts
+      summary: Delete your own post
+      description: |
+        Permanently deletes your post.
+        This action cannot be undone.
+      operationId: deletePost
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          description: Post identifier
+          schema:
+            type: string
+            format: uuid
+            example: 2a3b4c5d-6e7f-8a9b-0c1d-2e3f4a5b6c7d
+      responses:
+        '204':
+          description: Post deleted successfully
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Not your post
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Post not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /posts/{postId}/like:
+    post:
+      tags:
+        - Likes
+      summary: Like a post
+      description: |
+        Adds your like to a post.
+        Increases the post's like count and may trigger a notification.
+      operationId: likePost
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          description: Post identifier
+          schema:
+            type: string
+            format: uuid
+            example: 2a3b4c5d-6e7f-8a9b-0c1d-2e3f4a5b6c7d
+      responses:
+        '200':
+          description: Post liked
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+              examples:
+                liked:
+                  summary: Like successful
+                  value:
+                    message: Post liked successfully
+        '400':
+          description: Already liked this post
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Post not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    delete:
+      tags:
+        - Likes
+      summary: Unlike a post
+      description: |
+        Removes your like from a post.
+        Decreases the post's like count.
+      operationId: unlikePost
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          description: Post identifier
+          schema:
+            type: string
+            format: uuid
+            example: 2a3b4c5d-6e7f-8a9b-0c1d-2e3f4a5b6c7d
+      responses:
+        '200':
+          description: Post unliked
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+              examples:
+                unliked:
+                  summary: Unlike successful
+                  value:
+                    message: Post unliked successfully
+        '400':
+          description: Post was not liked
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Post not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /posts/{postId}/comments:
+    get:
+      tags:
+        - Comments
+      summary: Get comments for a post
+      description: |
+        Retrieves all comments for a specific post.
+        Supports pagination and includes nested replies.
+      operationId: getPostComments
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          description: Post identifier
+          schema:
+            type: string
+            format: uuid
+            example: 2a3b4c5d-6e7f-8a9b-0c1d-2e3f4a5b6c7d
+        - name: page
+          in: query
+          required: false
+          description: Page number for pagination
+          schema:
+            type: integer
+            default: 1
+            minimum: 1
+        - name: limit
+          in: query
+          required: false
+          description: Number of comments per page
+          schema:
+            type: integer
+            default: 20
+            minimum: 1
+            maximum: 100
+      responses:
+        '200':
+          description: List of comments
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedComments'
+              examples:
+                commentList:
+                  summary: Post comments
+                  value:
+                    comments:
+                      - id: 3b4c5d6e-7f8a-9b0c-1d2e-3f4a5b6c7d8e
+                        post_id: 2a3b4c5d-6e7f-8a9b-0c1d-2e3f4a5b6c7d
+                        content: Congratulations! Looks amazing!
+                        likes_count: 5
+                        created_at: "2025-10-22T15:00:00Z"
+                    total: 7
+        '400':
+          description: Invalid pagination parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Post not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    post:
+      tags:
+        - Comments
+      summary: Add a comment to a post
+      description: |
+        Creates a new comment on a post.
+        Supports nested replies via parent_comment_id.
+      operationId: createComment
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          description: Post identifier
+          schema:
+            type: string
+            format: uuid
+            example: 2a3b4c5d-6e7f-8a9b-0c1d-2e3f4a5b6c7d
+      requestBody:
+        required: true
+        description: Comment content
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCommentRequest'
+            examples:
+              newComment:
+                summary: Add comment
+                value:
+                  content: Great work on this project!
+      responses:
+        '201':
+          description: Comment created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+              examples:
+                createdComment:
+                  summary: Created comment
+                  value:
+                    id: 3b4c5d6e-7f8a-9b0c-1d2e-3f4a5b6c7d8e
+                    post_id: 2a3b4c5d-6e7f-8a9b-0c1d-2e3f4a5b6c7d
+                    content: Great work on this project!
+                    likes_count: 0
+                    created_at: "2025-10-22T15:00:00Z"
+        '400':
+          description: Invalid comment data or content too long
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Post not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /comments/{commentId}:
+    delete:
+      tags:
+        - Comments
+      summary: Delete your own comment
+      description: |
+        Permanently deletes your comment.
+        Only the comment author can delete their comments.
+      operationId: deleteComment
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: commentId
+          in: path
+          required: true
+          description: Comment identifier
+          schema:
+            type: string
+            format: uuid
+            example: 3b4c5d6e-7f8a-9b0c-1d2e-3f4a5b6c7d8e
+      responses:
+        '204':
+          description: Comment deleted successfully
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Not your comment
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Comment not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /messages:
+    get:
+      tags:
+        - Messages
+      summary: Get your message conversations
+      description: |
+        Retrieves a list of message conversations.
+        Shows the last message and unread count for each conversation.
+      operationId: listConversations
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          required: false
+          description: Page number for pagination
+          schema:
+            type: integer
+            default: 1
+            minimum: 1
+        - name: limit
+          in: query
+          required: false
+          description: Number of conversations per page
+          schema:
+            type: integer
+            default: 20
+            minimum: 1
+            maximum: 100
+      responses:
+        '200':
+          description: List of conversations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Conversation'
+              examples:
+                conversations:
+                  summary: Message conversations
+                  value:
+                    - user:
+                        id: 987e6543-a21b-43c5-b654-321098765432
+                        username: janedoe
+                        display_name: Jane Doe
+                      last_message:
+                        content: Hey, loved your recent post!
+                        created_at: "2025-10-22T16:00:00Z"
+                      unread_count: 3
+        '400':
+          description: Invalid pagination parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    post:
+      tags:
+        - Messages
+      summary: Send a direct message
+      description: |
+        Sends a direct message to another user.
+        Creates a new conversation if one doesn't exist.
+      operationId: sendMessage
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        description: Message details
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendMessageRequest'
+            examples:
+              newMessage:
+                summary: Send message
+                value:
+                  recipient_id: 987e6543-a21b-43c5-b654-321098765432
+                  content: Hey, loved your recent post!
+      responses:
+        '201':
+          description: Message sent
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+              examples:
+                sentMessage:
+                  summary: Message sent
+                  value:
+                    id: 4c5d6e7f-8a9b-0c1d-2e3f-4a5b6c7d8e9f
+                    sender_id: 123e4567-e89b-12d3-a456-426614174000
+                    recipient_id: 987e6543-a21b-43c5-b654-321098765432
+                    content: Hey, loved your recent post!
+                    read: false
+                    created_at: "2025-10-22T16:00:00Z"
+        '400':
+          description: Invalid message data or content too long
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Recipient not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /messages/{userId}:
+    get:
+      tags:
+        - Messages
+      summary: Get message thread with a specific user
+      description: |
+        Retrieves the complete message history with a specific user.
+        Messages are returned in chronological order with pagination.
+      operationId: getMessageThread
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          description: User identifier
+          schema:
+            type: string
+            format: uuid
+            example: 987e6543-a21b-43c5-b654-321098765432
+        - name: page
+          in: query
+          required: false
+          description: Page number for pagination
+          schema:
+            type: integer
+            default: 1
+            minimum: 1
+        - name: limit
+          in: query
+          required: false
+          description: Number of messages per page
+          schema:
+            type: integer
+            default: 50
+            minimum: 1
+            maximum: 100
+      responses:
+        '200':
+          description: Message thread
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMessages'
+              examples:
+                messageThread:
+                  summary: Message history
+                  value:
+                    messages:
+                      - id: 4c5d6e7f-8a9b-0c1d-2e3f-4a5b6c7d8e9f
+                        sender_id: 123e4567-e89b-12d3-a456-426614174000
+                        recipient_id: 987e6543-a21b-43c5-b654-321098765432
+                        content: Hey, loved your recent post!
+                        read: true
+                        created_at: "2025-10-22T16:00:00Z"
+                    total: 45
+        '400':
+          description: Invalid pagination parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /notifications:
+    get:
+      tags:
+        - Notifications
+      summary: Get your notifications
+      description: |
+        Retrieves notifications for the authenticated user.
+        Includes likes, comments, follows, mentions, and messages.
+        Can filter to show only unread notifications.
+      operationId: listNotifications
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          required: false
+          description: Page number for pagination
+          schema:
+            type: integer
+            default: 1
+            minimum: 1
+        - name: limit
+          in: query
+          required: false
+          description: Number of notifications per page
+          schema:
+            type: integer
+            default: 20
+            minimum: 1
+            maximum: 100
+        - name: unread_only
+          in: query
+          required: false
+          description: Show only unread notifications
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: List of notifications
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedNotifications'
+              examples:
+                notifications:
+                  summary: User notifications
+                  value:
+                    notifications:
+                      - id: 5d6e7f8a-9b0c-1d2e-3f4a-5b6c7d8e9f0a
+                        type: like
+                        content: johndoe liked your post
+                        read: false
+                        created_at: "2025-10-22T17:00:00Z"
+                    total: 120
+                    unread_count: 15
+        '400':
+          description: Invalid pagination parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /notifications/{notificationId}/read:
+    put:
+      tags:
+        - Notifications
+      summary: Mark a notification as read
+      description: |
+        Marks a specific notification as read.
+        Decreases the unread notification count.
+      operationId: markNotificationRead
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: notificationId
+          in: path
+          required: true
+          description: Notification identifier
+          schema:
+            type: string
+            format: uuid
+            example: 5d6e7f8a-9b0c-1d2e-3f4a-5b6c7d8e9f0a
+      responses:
+        '200':
+          description: Notification marked as read
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+              examples:
+                marked:
+                  summary: Marked as read
+                  value:
+                    message: Notification marked as read
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Not your notification
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Notification not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /notifications/read-all:
+    put:
+      tags:
+        - Notifications
+      summary: Mark all notifications as read
+      description: |
+        Marks all unread notifications as read for the authenticated user.
+        Resets the unread notification count to zero.
+      operationId: markAllNotificationsRead
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: All notifications marked as read
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+              examples:
+                allMarked:
+                  summary: All marked as read
+                  value:
+                    message: All notifications marked as read
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /search:
+    get:
+      tags:
+        - Search
+      summary: Search for users and posts
+      description: |
+        Searches for users and posts based on a query string.
+        Can filter results by type (users, posts, or all).
+        Results are ranked by relevance and paginated.
+      operationId: search
+      parameters:
+        - name: q
+          in: query
+          required: true
+          description: Search query
+          schema:
+            type: string
+            example: coding projects
+        - name: type
+          in: query
+          required: false
+          description: Type of results to return
+          schema:
+            type: string
+            enum: [users, posts, all]
+            default: all
+        - name: page
+          in: query
+          required: false
+          description: Page number for pagination
+          schema:
+            type: integer
+            default: 1
+            minimum: 1
+        - name: limit
+          in: query
+          required: false
+          description: Number of results per page
+          schema:
+            type: integer
+            default: 20
+            minimum: 1
+            maximum: 100
+      responses:
+        '200':
+          description: Search results
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchResults'
+              examples:
+                searchResults:
+                  summary: Search results
+                  value:
+                    users:
+                      - id: 123e4567-e89b-12d3-a456-426614174000
+                        username: johndoe
+                        display_name: John Doe
+                    posts:
+                      - id: 2a3b4c5d-6e7f-8a9b-0c1d-2e3f4a5b6c7d
+                        content: Just launched my new project! 🚀
+                        tags: [coding, project]
+                    total: 75
+        '400':
+          description: Invalid search query or parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                emptyQuery:
+                  summary: Empty search query
+                  value:
+                    error: validation_error
+                    message: Search query cannot be empty
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'

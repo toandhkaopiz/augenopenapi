@@ -1,0 +1,1137 @@
+openapi: 3.0.3
+info:
+  title: E-commerce API
+  version: 1.2.0
+  description: |
+    This is an e-commerce API spec for a storefront. 
+    It includes authentication, product browsing, cart, and checkout operations.
+    Auth is token-based. Explore, test, and mock this API freely.
+    
+  contact:
+    name: API Support
+    email: api-support@demo-ecommerce.com
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: http://localhost:4010
+    description: Prism Mock Server (Local Testing)
+  - url: https://api.demo-ecommerce.com/v1
+    description: Production environment
+  - url: https://api.staging.demo-ecommerce.com/v1
+    description: Staging environment
+  - url: https://api.dev.demo-ecommerce.com/v1
+    description: Development environment
+
+tags:
+  - name: Authentication
+    description: User authentication and registration endpoints
+  - name: Products
+    description: Product catalog browsing and search
+  - name: Cart
+    description: Shopping cart management
+  - name: Orders
+    description: Order placement and history
+  - name: Addresses
+    description: Shipping address management
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT token-based authentication. Include the token in the Authorization header.
+    
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: API Key authentication for server-to-server communication
+
+  schemas:
+    Product:
+      type: object
+      required: [id, name, price, stock, category]
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: eda5cbc1-a615-4da5-ae73-4a33a9acfb6a
+          description: Unique product identifier
+        name:
+          type: string
+          example: Wireless Bluetooth Headphones
+          description: Product name
+        description:
+          type: string
+          example: Premium wireless headphones with noise cancellation and 30-hour battery life
+          description: Detailed product description
+        price:
+          type: number
+          format: float
+          example: 91.37
+          description: Product price in USD
+        category:
+          type: string
+          example: Electronics
+          description: Product category
+        image_url:
+          type: string
+          format: uri
+          example: https://dummyimage.com/766x809
+          description: URL to product image
+        stock:
+          type: integer
+          example: 94
+          description: Available stock quantity
+        created_at:
+          type: string
+          format: date-time
+          example: "2025-01-15T10:30:00Z"
+          description: Product creation timestamp
+        updated_at:
+          type: string
+          format: date-time
+          example: "2025-10-20T14:25:00Z"
+          description: Product last update timestamp
+
+    CartItem:
+      type: object
+      required: [product_id, quantity]
+      properties:
+        product_id:
+          type: string
+          format: uuid
+          example: eda5cbc1-a615-4da5-ae73-4a33a9acfb6a
+          description: ID of the product to add to cart
+        quantity:
+          type: integer
+          minimum: 1
+          example: 2
+          description: Quantity of the product
+
+    CartItemResponse:
+      type: object
+      required: [product_id, quantity, product]
+      properties:
+        product_id:
+          type: string
+          format: uuid
+          example: eda5cbc1-a615-4da5-ae73-4a33a9acfb6a
+        quantity:
+          type: integer
+          example: 2
+        product:
+          $ref: '#/components/schemas/Product'
+        subtotal:
+          type: number
+          format: float
+          example: 182.74
+          description: Line item subtotal (price * quantity)
+
+    Address:
+      type: object
+      required: [line1, city, state, postal_code, country]
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 7f3d8a2c-1b4e-4f5a-9c3d-6e1a9f2b4c8d
+          description: Address identifier (returned by server)
+        line1:
+          type: string
+          example: 123 Main Street
+          description: Primary address line
+        line2:
+          type: string
+          example: Apt 4B
+          description: Secondary address line (optional)
+        city:
+          type: string
+          example: San Francisco
+          description: City name
+        state:
+          type: string
+          example: CA
+          description: State or province code
+        postal_code:
+          type: string
+          example: "94102"
+          description: Postal or ZIP code
+        country:
+          type: string
+          example: USA
+          description: Country name
+
+    Order:
+      type: object
+      required: [id, items, total_amount, status, created_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 9c4f3a2b-5d6e-4a1f-8b3c-7e2f9a4b6c8d
+          description: Unique order identifier
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CartItemResponse'
+          description: List of items in the order
+        total_amount:
+          type: number
+          format: float
+          example: 205.99
+          description: Total order amount in USD
+        status:
+          type: string
+          enum: [pending, confirmed, shipped, delivered, cancelled]
+          example: confirmed
+          description: Current order status
+        shipping_address:
+          $ref: '#/components/schemas/Address'
+        created_at:
+          type: string
+          format: date-time
+          example: "2025-10-22T15:30:00Z"
+          description: Order creation timestamp
+        updated_at:
+          type: string
+          format: date-time
+          example: "2025-10-22T15:30:00Z"
+          description: Order last update timestamp
+
+    RegisterRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          example: user@example.com
+          description: User email address
+        password:
+          type: string
+          format: password
+          minLength: 8
+          example: SecureP@ssw0rd
+          description: User password (minimum 8 characters)
+        name:
+          type: string
+          example: John Doe
+          description: User full name (optional)
+
+    RegisterResponse:
+      type: object
+      required: [user_id, token]
+      properties:
+        user_id:
+          type: string
+          format: uuid
+          example: 1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d
+        token:
+          type: string
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+          description: JWT authentication token
+        message:
+          type: string
+          example: User account created successfully
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          example: user@example.com
+        password:
+          type: string
+          example: SecureP@ssw0rd
+
+    LoginResponse:
+      type: object
+      required: [token, user_id]
+      properties:
+        token:
+          type: string
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+          description: JWT authentication token
+        user_id:
+          type: string
+          format: uuid
+          example: 1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d
+        expires_in:
+          type: integer
+          example: 3600
+          description: Token expiration time in seconds
+
+    CheckoutRequest:
+      type: object
+      required: [address_id, payment_method_id]
+      properties:
+        address_id:
+          type: string
+          format: uuid
+          example: 7f3d8a2c-1b4e-4f5a-9c3d-6e1a9f2b4c8d
+          description: ID of the shipping address
+        payment_method_id:
+          type: string
+          format: uuid
+          example: 3b4c5d6e-7f8a-4b1c-9d2e-3f4a5b6c7d8e
+          description: ID of the payment method
+
+    Error:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+          example: validation_error
+          description: Error code
+        message:
+          type: string
+          example: Invalid input parameters
+          description: Human-readable error message
+        details:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+              issue:
+                type: string
+          description: Detailed validation errors (optional)
+
+paths:
+  /auth/register:
+    post:
+      tags:
+        - Authentication
+      summary: Create a new user account
+      description: |
+        Registers a new user account in the system. 
+        Returns a JWT token upon successful registration.
+        Email must be unique and password must meet security requirements.
+      operationId: registerUser
+      requestBody:
+        required: true
+        description: User registration details
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+            examples:
+              basic:
+                summary: Basic registration
+                value:
+                  email: newuser@example.com
+                  password: SecureP@ssw0rd
+              withName:
+                summary: Registration with full name
+                value:
+                  email: john.doe@example.com
+                  password: MyP@ssw0rd123
+                  name: John Doe
+      responses:
+        '201':
+          description: User created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegisterResponse'
+              examples:
+                success:
+                  summary: Successful registration
+                  value:
+                    user_id: 1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d
+                    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxYTJiM2M0ZC01ZTZmLTdhOGItOWMwZC0xZTJmM2E0YjVjNmQifQ.example
+                    message: User account created successfully
+        '400':
+          description: Invalid input or email already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                emailExists:
+                  summary: Email already registered
+                  value:
+                    error: duplicate_email
+                    message: Email address is already registered
+                invalidPassword:
+                  summary: Weak password
+                  value:
+                    error: validation_error
+                    message: Password must be at least 8 characters
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /auth/login:
+    post:
+      tags:
+        - Authentication
+      summary: Login and get access token
+      description: |
+        Authenticates a user with email and password.
+        Returns a JWT token that must be included in subsequent authenticated requests.
+      operationId: loginUser
+      requestBody:
+        required: true
+        description: User login credentials
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            examples:
+              standard:
+                summary: Standard login
+                value:
+                  email: user@example.com
+                  password: SecureP@ssw0rd
+      responses:
+        '200':
+          description: Authenticated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+              examples:
+                success:
+                  summary: Successful login
+                  value:
+                    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxYTJiM2M0ZCJ9.example
+                    user_id: 1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d
+                    expires_in: 3600
+        '401':
+          description: Unauthorized - Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                invalidCredentials:
+                  summary: Wrong email or password
+                  value:
+                    error: invalid_credentials
+                    message: Email or password is incorrect
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /products:
+    get:
+      tags:
+        - Products
+      summary: List all products with filters
+      description: |
+        Retrieves a list of products from the catalog.
+        Supports filtering by category, price range, and search terms.
+        Results are paginated for optimal performance.
+      operationId: listProducts
+      parameters:
+        - name: category
+          in: query
+          required: false
+          description: Filter products by category name
+          schema:
+            type: string
+            example: Electronics
+        - name: search
+          in: query
+          required: false
+          description: Search products by name or description
+          schema:
+            type: string
+            example: wireless headphones
+        - name: min_price
+          in: query
+          required: false
+          description: Minimum price filter (inclusive)
+          schema:
+            type: number
+            format: float
+            minimum: 0
+            example: 50.00
+        - name: max_price
+          in: query
+          required: false
+          description: Maximum price filter (inclusive)
+          schema:
+            type: number
+            format: float
+            example: 200.00
+        - name: page
+          in: query
+          required: false
+          description: Page number for pagination
+          schema:
+            type: integer
+            default: 1
+            minimum: 1
+            example: 1
+        - name: limit
+          in: query
+          required: false
+          description: Number of items per page
+          schema:
+            type: integer
+            default: 20
+            minimum: 1
+            maximum: 100
+            example: 20
+      responses:
+        '200':
+          description: List of products
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  products:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Product'
+                  total:
+                    type: integer
+                    example: 150
+                  page:
+                    type: integer
+                    example: 1
+                  limit:
+                    type: integer
+                    example: 20
+              examples:
+                productList:
+                  summary: Sample product list
+                  value:
+                    products:
+                      - id: eda5cbc1-a615-4da5-ae73-4a33a9acfb6a
+                        name: Wireless Bluetooth Headphones
+                        description: Premium wireless headphones with noise cancellation
+                        price: 91.37
+                        category: Electronics
+                        image_url: https://dummyimage.com/766x809
+                        stock: 94
+                        created_at: "2025-01-15T10:30:00Z"
+                        updated_at: "2025-10-20T14:25:00Z"
+                      - id: f2b3c4d5-6e7f-8a9b-0c1d-2e3f4a5b6c7d
+                        name: Smart Watch Series 5
+                        description: Advanced fitness tracking and health monitoring
+                        price: 299.99
+                        category: Electronics
+                        image_url: https://dummyimage.com/500x500
+                        stock: 45
+                        created_at: "2025-02-10T09:15:00Z"
+                        updated_at: "2025-10-21T11:00:00Z"
+                    total: 150
+                    page: 1
+                    limit: 20
+        '400':
+          description: Invalid query parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /products/{id}:
+    get:
+      tags:
+        - Products
+      summary: Get product details by ID
+      description: |
+        Retrieves detailed information about a specific product.
+        Includes all product attributes, pricing, and availability.
+      operationId: getProductById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Unique product identifier (UUID format)
+          schema:
+            type: string
+            format: uuid
+            example: eda5cbc1-a615-4da5-ae73-4a33a9acfb6a
+      responses:
+        '200':
+          description: Product details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+              examples:
+                productDetails:
+                  summary: Product detail example
+                  value:
+                    id: eda5cbc1-a615-4da5-ae73-4a33a9acfb6a
+                    name: Wireless Bluetooth Headphones
+                    description: Premium wireless headphones with active noise cancellation and 30-hour battery life
+                    price: 91.37
+                    category: Electronics
+                    image_url: https://dummyimage.com/766x809
+                    stock: 94
+                    created_at: "2025-01-15T10:30:00Z"
+                    updated_at: "2025-10-20T14:25:00Z"
+        '400':
+          description: Invalid product ID format
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                notFound:
+                  summary: Product not found
+                  value:
+                    error: not_found
+                    message: Product with the specified ID does not exist
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /cart:
+    get:
+      tags:
+        - Cart
+      summary: Get current user's cart
+      description: |
+        Retrieves all items in the authenticated user's shopping cart.
+        Requires authentication via Bearer token.
+      operationId: getCart
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Your cart items
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/CartItemResponse'
+                  subtotal:
+                    type: number
+                    format: float
+                    example: 365.48
+              examples:
+                cartWithItems:
+                  summary: Cart with items
+                  value:
+                    items:
+                      - product_id: eda5cbc1-a615-4da5-ae73-4a33a9acfb6a
+                        quantity: 2
+                        subtotal: 182.74
+                        product:
+                          id: eda5cbc1-a615-4da5-ae73-4a33a9acfb6a
+                          name: Wireless Bluetooth Headphones
+                          price: 91.37
+                          category: Electronics
+                          stock: 94
+                    subtotal: 182.74
+                emptyCart:
+                  summary: Empty cart
+                  value:
+                    items: []
+                    subtotal: 0
+        '401':
+          description: Unauthorized - Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /cart/items:
+    post:
+      tags:
+        - Cart
+      summary: Add item to cart
+      description: |
+        Adds a product to the user's shopping cart.
+        If the product already exists in the cart, the quantity will be updated.
+        Validates product availability and stock levels.
+      operationId: addCartItem
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        description: Product and quantity to add
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CartItem'
+            examples:
+              addItem:
+                summary: Add product to cart
+                value:
+                  product_id: eda5cbc1-a615-4da5-ae73-4a33a9acfb6a
+                  quantity: 2
+      responses:
+        '200':
+          description: Item added to cart successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Item added to cart
+                  cart_item:
+                    $ref: '#/components/schemas/CartItemResponse'
+              examples:
+                success:
+                  summary: Successfully added
+                  value:
+                    message: Item added to cart
+                    cart_item:
+                      product_id: eda5cbc1-a615-4da5-ae73-4a33a9acfb6a
+                      quantity: 2
+                      subtotal: 182.74
+        '400':
+          description: Invalid cart item data or insufficient stock
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                insufficientStock:
+                  summary: Not enough stock
+                  value:
+                    error: insufficient_stock
+                    message: Only 5 items available in stock
+        '401':
+          description: Unauthorized - Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /checkout:
+    post:
+      tags:
+        - Orders
+      summary: Checkout and place order
+      description: |
+        Processes the checkout and creates an order from the current cart.
+        Validates shipping address, payment method, and product availability.
+        Clears the cart upon successful order placement.
+      operationId: checkoutOrder
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        description: Checkout details including shipping and payment
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckoutRequest'
+            examples:
+              checkout:
+                summary: Standard checkout
+                value:
+                  address_id: 7f3d8a2c-1b4e-4f5a-9c3d-6e1a9f2b4c8d
+                  payment_method_id: 3b4c5d6e-7f8a-4b1c-9d2e-3f4a5b6c7d8e
+      responses:
+        '201':
+          description: Order created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+              examples:
+                orderCreated:
+                  summary: Order successfully created
+                  value:
+                    id: 9c4f3a2b-5d6e-4a1f-8b3c-7e2f9a4b6c8d
+                    items:
+                      - product_id: eda5cbc1-a615-4da5-ae73-4a33a9acfb6a
+                        quantity: 2
+                        subtotal: 182.74
+                        product:
+                          id: eda5cbc1-a615-4da5-ae73-4a33a9acfb6a
+                          name: Wireless Bluetooth Headphones
+                          price: 91.37
+                    total_amount: 205.99
+                    status: pending
+                    created_at: "2025-10-22T15:30:00Z"
+        '400':
+          description: Invalid checkout data or empty cart
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                emptyCart:
+                  summary: Cart is empty
+                  value:
+                    error: empty_cart
+                    message: Cannot checkout with an empty cart
+        '401':
+          description: Unauthorized - Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Address or payment method not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Payment processing failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                paymentFailed:
+                  summary: Payment declined
+                  value:
+                    error: payment_failed
+                    message: Payment method was declined
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /orders:
+    get:
+      tags:
+        - Orders
+      summary: List your past orders
+      description: |
+        Retrieves the authenticated user's order history.
+        Returns orders in reverse chronological order (newest first).
+        Supports pagination for large order histories.
+      operationId: listOrders
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          required: false
+          description: Filter orders by status
+          schema:
+            type: string
+            enum: [pending, confirmed, shipped, delivered, cancelled]
+            example: delivered
+        - name: page
+          in: query
+          required: false
+          description: Page number for pagination
+          schema:
+            type: integer
+            default: 1
+            minimum: 1
+        - name: limit
+          in: query
+          required: false
+          description: Number of orders per page
+          schema:
+            type: integer
+            default: 20
+            minimum: 1
+            maximum: 100
+      responses:
+        '200':
+          description: Order history
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  orders:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Order'
+                  total:
+                    type: integer
+                    example: 25
+                  page:
+                    type: integer
+                    example: 1
+              examples:
+                orderHistory:
+                  summary: User's order history
+                  value:
+                    orders:
+                      - id: 9c4f3a2b-5d6e-4a1f-8b3c-7e2f9a4b6c8d
+                        total_amount: 205.99
+                        status: delivered
+                        created_at: "2025-10-15T15:30:00Z"
+                      - id: 8b3c4d5e-6f7a-4b1c-9d2e-3f4a5b6c7d8e
+                        total_amount: 449.99
+                        status: shipped
+                        created_at: "2025-10-20T10:15:00Z"
+                    total: 25
+                    page: 1
+        '401':
+          description: Unauthorized - Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /orders/{orderId}:
+    get:
+      tags:
+        - Orders
+      summary: Get order details
+      description: |
+        Retrieves detailed information about a specific order.
+        Users can only access their own orders.
+        Includes complete order information, items, and shipping details.
+      operationId: getOrderById
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          description: Unique order identifier (UUID format)
+          schema:
+            type: string
+            format: uuid
+            example: 9c4f3a2b-5d6e-4a1f-8b3c-7e2f9a4b6c8d
+      responses:
+        '200':
+          description: Order detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+              examples:
+                orderDetail:
+                  summary: Complete order details
+                  value:
+                    id: 9c4f3a2b-5d6e-4a1f-8b3c-7e2f9a4b6c8d
+                    items:
+                      - product_id: eda5cbc1-a615-4da5-ae73-4a33a9acfb6a
+                        quantity: 2
+                        subtotal: 182.74
+                        product:
+                          id: eda5cbc1-a615-4da5-ae73-4a33a9acfb6a
+                          name: Wireless Bluetooth Headphones
+                          price: 91.37
+                          category: Electronics
+                    total_amount: 205.99
+                    status: delivered
+                    shipping_address:
+                      line1: 123 Main Street
+                      city: San Francisco
+                      state: CA
+                      postal_code: "94102"
+                      country: USA
+                    created_at: "2025-10-15T15:30:00Z"
+                    updated_at: "2025-10-18T09:45:00Z"
+        '401':
+          description: Unauthorized - Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden - Not your order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                forbidden:
+                  summary: Access denied
+                  value:
+                    error: forbidden
+                    message: You do not have permission to access this order
+        '404':
+          description: Order not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /addresses:
+    get:
+      tags:
+        - Addresses
+      summary: Get your saved addresses
+      description: |
+        Retrieves all shipping addresses saved by the authenticated user.
+        Addresses can be used for order checkout.
+      operationId: listAddresses
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: List of saved addresses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Address'
+              examples:
+                addressList:
+                  summary: User's saved addresses
+                  value:
+                    - id: 7f3d8a2c-1b4e-4f5a-9c3d-6e1a9f2b4c8d
+                      line1: 123 Main Street
+                      line2: Apt 4B
+                      city: San Francisco
+                      state: CA
+                      postal_code: "94102"
+                      country: USA
+                    - id: 2c3d4e5f-6a7b-4c1d-9e2f-3a4b5c6d7e8f
+                      line1: 456 Oak Avenue
+                      city: Los Angeles
+                      state: CA
+                      postal_code: "90001"
+                      country: USA
+        '401':
+          description: Unauthorized - Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    post:
+      tags:
+        - Addresses
+      summary: Add a new address
+      description: |
+        Creates a new shipping address for the authenticated user.
+        Address will be validated before saving.
+      operationId: createAddress
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        description: Address details to save
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Address'
+            examples:
+              newAddress:
+                summary: Add new shipping address
+                value:
+                  line1: 789 Pine Street
+                  line2: Suite 200
+                  city: Seattle
+                  state: WA
+                  postal_code: "98101"
+                  country: USA
+      responses:
+        '201':
+          description: Address added successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Address added successfully
+                  address:
+                    $ref: '#/components/schemas/Address'
+              examples:
+                success:
+                  summary: Address created
+                  value:
+                    message: Address added successfully
+                    address:
+                      id: 4d5e6f7a-8b9c-4d1e-2f3a-4b5c6d7e8f9a
+                      line1: 789 Pine Street
+                      line2: Suite 200
+                      city: Seattle
+                      state: WA
+                      postal_code: "98101"
+                      country: USA
+        '400':
+          description: Invalid address data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                invalidData:
+                  summary: Validation error
+                  value:
+                    error: validation_error
+                    message: Invalid postal code format
+        '401':
+          description: Unauthorized - Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'

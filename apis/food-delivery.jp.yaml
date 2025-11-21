@@ -1,0 +1,2647 @@
+openapi: 3.0.3
+info:
+  title: Food Delivery Platform API
+  version: 1.3.0
+  description: '包括的な食品配達およびレストラン注文 API。
+
+    レストランの閲覧、メニュー管理、注文、
+
+    配送追跡、レビュー、ロイヤルティ プログラム。
+
+    顧客とレストラン パートナー向けの JWT ベースの認証。
+
+
+    ## Changelog
+
+
+    ### Version 1.3.0 (2025-10-22)
+
+    - Full OpenAPI 3.0 compliance with operationIds and comprehensive tags
+
+    - Added detailed examples for all request and response schemas
+
+    - Extracted inline schemas to reusable components
+
+    - Enhanced parameter descriptions and validation rules
+
+    - Added ApiKeyAuth for partner integrations
+
+    - Improved error response schemas
+
+
+    ### Version 1.2.0 (2025-07-10)
+
+    - Added loyalty program endpoints
+
+    - Enhanced order tracking with real-time updates
+
+
+    ### Version 1.1.0 (2025-04-20)
+
+    - Added coupon validation system
+
+    - Implemented favorites feature
+
+
+    ### Version 1.0.0 (2025-01-01)
+
+    - Initial release with core delivery features
+
+    '
+  contact:
+    name: Food Delivery API Support
+    email: api-support@fooddelivery-demo.com
+  license:
+    name: Apache 2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0.html
+servers:
+- url: http://localhost:4012
+  description: Prism Mock サーバー (ローカル テスト)
+- url: https://api.fooddelivery-demo.com/v1
+  description: 生産環境
+- url: https://api.staging.fooddelivery-demo.com/v1
+  description: ステージング環境
+- url: https://api.dev.fooddelivery-demo.com/v1
+  description: 開発環境
+tags:
+- name: Authentication
+  description: ユーザー認証と登録
+- name: Restaurants
+  description: レストランの発見と情報
+- name: Menu
+  description: メニューの閲覧と商品詳細
+- name: Orders
+  description: 注文の発注、追跡、管理
+- name: Reviews
+  description: レストランと注文のレビュー
+- name: Coupons
+  description: 割引クーポンと検証
+- name: Favorites
+  description: お気に入りのレストランの管理
+- name: Addresses
+  description: 配送先住所管理
+- name: Payment Methods
+  description: 支払い方法の管理
+- name: Loyalty
+  description: ロイヤルティ プログラムと特典
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT ベースの認証。 Authorization ヘッダーにトークンを「Bearer {token}」として含めます
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: レストランパートナー統合用の API キー
+  schemas:
+    Restaurant:
+      type: object
+      required:
+      - id
+      - name
+      - cuisine_type
+      - address
+      - status
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 8f7d3a1c-9b2e-4f5a-a8c3-6d1e9f2b4c8a
+          description: 一意のレストラン識別子
+        name:
+          type: string
+          example: The Golden Spoon
+          description: レストラン名
+        description:
+          type: string
+          example: Fine dining with authentic Italian cuisine
+          description: レストランの説明
+        cuisine_type:
+          type: array
+          items:
+            type: string
+          example:
+          - Italian
+          - Mediterranean
+          description: 提供される料理の種類
+        address:
+          $ref: '#/components/schemas/Address'
+        phone:
+          type: string
+          example: +1-555-0123
+          description: レストランの連絡先電話番号
+        rating:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 5
+          example: 4.5
+          description: 顧客の平均評価
+        review_count:
+          type: integer
+          example: 328
+          description: 総レビュー数
+        price_range:
+          type: string
+          enum:
+          - $
+          - $$
+          - $$$
+          - $$$$
+          example: $$
+          description: 価格帯インジケーター
+        delivery_fee:
+          type: number
+          format: float
+          example: 3.99
+          description: 配送料（米ドル）
+        minimum_order:
+          type: number
+          format: float
+          example: 15.0
+          description: 最低注文金額（USD）
+        estimated_delivery_time:
+          type: integer
+          description: 配達予定時間（分）
+          example: 30
+        image_url:
+          type: string
+          format: uri
+          example: https://cdn.fooddelivery.com/restaurants/golden-spoon.jpg
+          description: レストラン画像URL
+        status:
+          type: string
+          enum:
+          - open
+          - closed
+          - busy
+          example: open
+          description: 現在のレストランの状況
+        opening_hours:
+          type: object
+          additionalProperties:
+            type: string
+          example:
+            monday: 09:00-22:00
+            tuesday: 09:00-22:00
+          description: 毎週の営業時間
+    MenuItem:
+      type: object
+      required:
+      - id
+      - restaurant_id
+      - name
+      - price
+      - category
+      - available
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 2f3a4b5c-6d7e-4f8a-9b0c-1d2e3f4a5b6c
+          description: 一意のメニュー項目識別子
+        restaurant_id:
+          type: string
+          format: uuid
+          example: 8f7d3a1c-9b2e-4f5a-a8c3-6d1e9f2b4c8a
+          description: レストラン識別子
+        name:
+          type: string
+          example: Margherita Pizza
+          description: メニュー項目名
+        description:
+          type: string
+          example: Fresh mozzarella, tomato sauce, and basil
+          description: 商品説明
+        price:
+          type: number
+          format: float
+          example: 12.99
+          description: 商品価格 (USD)
+        category:
+          type: string
+          example: Pizza
+          description: メニューカテゴリー
+        image_url:
+          type: string
+          format: uri
+          example: https://cdn.fooddelivery.com/items/margherita-pizza.jpg
+          description: メニュー項目イメージ
+        dietary_info:
+          type: array
+          items:
+            type: string
+          example:
+          - vegetarian
+          - gluten-free-option
+          description: 食事に関する情報
+        allergens:
+          type: array
+          items:
+            type: string
+          example:
+          - dairy
+          - wheat
+          description: アレルゲン情報
+        available:
+          type: boolean
+          example: true
+          description: アイテムの在庫状況
+        popular:
+          type: boolean
+          example: false
+          description: 人気商品フラグ
+        customization_options:
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomizationOption'
+          description: 利用可能なカスタマイズオプション
+    CustomizationOption:
+      type: object
+      required:
+      - name
+      - options
+      - required
+      properties:
+        name:
+          type: string
+          example: Size
+          description: オプション名
+        options:
+          type: array
+          items:
+            type: string
+          example:
+          - Small
+          - Medium
+          - Large
+          description: 利用可能な選択肢
+        required:
+          type: boolean
+          example: true
+          description: 選択が必要かどうか
+    Order:
+      type: object
+      required:
+      - id
+      - customer_id
+      - restaurant_id
+      - items
+      - total_amount
+      - status
+      - created_at
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 5a6b7c8d-9e0f-4a1b-2c3d-4e5f6a7b8c9d
+          description: 一意の注文識別子
+        customer_id:
+          type: string
+          format: uuid
+          example: 1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d
+          description: 顧客識別子
+        restaurant_id:
+          type: string
+          format: uuid
+          example: 8f7d3a1c-9b2e-4f5a-a8c3-6d1e9f2b4c8a
+          description: レストラン識別子
+        restaurant:
+          $ref: '#/components/schemas/Restaurant'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+          description: 注文品
+        subtotal:
+          type: number
+          format: float
+          example: 45.97
+          description: 手数料および税金前の小計
+        delivery_fee:
+          type: number
+          format: float
+          example: 3.99
+          description: 配送料
+        tax:
+          type: number
+          format: float
+          example: 3.68
+          description: 税額
+        discount:
+          type: number
+          format: float
+          example: 5.0
+          description: 割引額
+        total_amount:
+          type: number
+          format: float
+          example: 48.64
+          description: 注文総額
+        delivery_address:
+          $ref: '#/components/schemas/Address'
+        payment_method:
+          type: string
+          enum:
+          - credit_card
+          - debit_card
+          - paypal
+          - cash
+          example: credit_card
+          description: 使用した支払い方法
+        status:
+          type: string
+          enum:
+          - placed
+          - confirmed
+          - preparing
+          - ready
+          - picked_up
+          - on_the_way
+          - delivered
+          - cancelled
+          example: confirmed
+          description: 現在の注文状況
+        driver_id:
+          type: string
+          format: uuid
+          example: 3c4d5e6f-7a8b-4c9d-0e1f-2a3b4c5d6e7f
+          description: 配送ドライバーの識別子
+        estimated_delivery_time:
+          type: string
+          format: date-time
+          example: '2025-10-22T16:30:00Z'
+          description: 配達予定時間
+        actual_delivery_time:
+          type: string
+          format: date-time
+          example: '2025-10-22T16:25:00Z'
+          description: 実際の納期
+        special_instructions:
+          type: string
+          example: Please ring doorbell
+          description: 特別な配送に関する指示
+        created_at:
+          type: string
+          format: date-time
+          example: '2025-10-22T15:00:00Z'
+          description: 注文作成のタイムスタンプ
+        updated_at:
+          type: string
+          format: date-time
+          example: '2025-10-22T15:30:00Z'
+          description: 最終更新タイムスタンプ
+    OrderItem:
+      type: object
+      required:
+      - menu_item_id
+      - quantity
+      - price
+      properties:
+        menu_item_id:
+          type: string
+          format: uuid
+          example: 2f3a4b5c-6d7e-4f8a-9b0c-1d2e3f4a5b6c
+          description: メニュー項目の識別子
+        menu_item:
+          $ref: '#/components/schemas/MenuItem'
+        quantity:
+          type: integer
+          minimum: 1
+          example: 2
+          description: 商品数量
+        price:
+          type: number
+          format: float
+          example: 12.99
+          description: ご注文時の商品価格
+        customizations:
+          type: array
+          items:
+            $ref: '#/components/schemas/Customization'
+          description: 適用されたカスタマイズ
+        special_instructions:
+          type: string
+          example: Extra cheese please
+          description: この商品に関する特別な注意事項
+    Customization:
+      type: object
+      required:
+      - option
+      - value
+      properties:
+        option:
+          type: string
+          example: Size
+          description: カスタマイズオプション名
+        value:
+          type: string
+          example: Large
+          description: 選択された値
+    Address:
+      type: object
+      required:
+      - street
+      - city
+      - state
+      - postal_code
+      - country
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 7a8b9c0d-1e2f-4a3b-5c6d-7e8f9a0b1c2d
+          description: アドレス識別子
+        street:
+          type: string
+          example: 123 Main Street
+          description: 住所
+        apartment:
+          type: string
+          example: Apt 4B
+          description: アパートメント/スイート番号
+        city:
+          type: string
+          example: San Francisco
+          description: 都市名
+        state:
+          type: string
+          example: CA
+          description: 州または県
+        postal_code:
+          type: string
+          example: 94102
+          description: 郵便番号
+        country:
+          type: string
+          example: USA
+          description: 国
+        latitude:
+          type: number
+          format: double
+          example: 37.7749
+          description: GPS緯度
+        longitude:
+          type: number
+          format: double
+          example: -122.4194
+          description: GPS経度
+        delivery_instructions:
+          type: string
+          example: Leave at door
+          description: 配送手順
+    Review:
+      type: object
+      required:
+      - id
+      - customer_id
+      - restaurant_id
+      - rating
+      - created_at
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 4b5c6d7e-8f9a-4b0c-1d2e-3f4a5b6c7d8e
+          description: レビュー識別子
+        customer_id:
+          type: string
+          format: uuid
+          example: 1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d
+          description: 顧客識別子
+        customer_name:
+          type: string
+          example: John Doe
+          description: 顧客の表示名
+        restaurant_id:
+          type: string
+          format: uuid
+          example: 8f7d3a1c-9b2e-4f5a-a8c3-6d1e9f2b4c8a
+          description: レストラン識別子
+        order_id:
+          type: string
+          format: uuid
+          example: 5a6b7c8d-9e0f-4a1b-2c3d-4e5f6a7b8c9d
+          description: 関連する注文識別子
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+          example: 5
+          description: 総合評価 (1 ～ 5 つ星)
+        comment:
+          type: string
+          example: Amazing food and quick delivery!
+          description: レビューコメント
+        food_rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+          example: 5
+          description: 食品品質評価
+        delivery_rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+          example: 5
+          description: 配送サービスの評価
+        created_at:
+          type: string
+          format: date-time
+          example: '2025-10-22T18:00:00Z'
+          description: レビュー作成のタイムスタンプ
+    Coupon:
+      type: object
+      required:
+      - id
+      - code
+      - discount_type
+      - discount_value
+      - valid_from
+      - valid_until
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 6c7d8e9f-0a1b-4c2d-3e4f-5a6b7c8d9e0f
+          description: クーポン識別子
+        code:
+          type: string
+          example: SAVE10
+          description: クーポンコード
+        description:
+          type: string
+          example: Get $10 off your order
+          description: クーポンの説明
+        discount_type:
+          type: string
+          enum:
+          - percentage
+          - fixed_amount
+          - free_delivery
+          example: fixed_amount
+          description: 割引の種類
+        discount_value:
+          type: number
+          format: float
+          example: 10.0
+          description: 割引額
+        minimum_order_amount:
+          type: number
+          format: float
+          example: 25.0
+          description: 最低注文金額が必要です
+        maximum_discount:
+          type: number
+          format: float
+          example: 50.0
+          description: 最大割引上限
+        valid_from:
+          type: string
+          format: date-time
+          example: '2025-10-01T00:00:00Z'
+          description: クーポンは日付から有効です
+        valid_until:
+          type: string
+          format: date-time
+          example: '2025-12-31T23:59:59Z'
+          description: クーポンの有効期限
+        usage_limit:
+          type: integer
+          example: 1000
+          description: 合計利用制限
+        usage_count:
+          type: integer
+          example: 245
+          description: 現在の使用回数
+        restaurant_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: 特定のレストランに限定（該当する場合）
+    RegisterRequest:
+      type: object
+      required:
+      - email
+      - password
+      - name
+      - phone
+      properties:
+        email:
+          type: string
+          format: email
+          example: customer@example.com
+          description: ユーザーのメールアドレス
+        password:
+          type: string
+          format: password
+          minLength: 8
+          example: SecureP@ss123
+          description: ユーザーパスワード (8 文字以上)
+        name:
+          type: string
+          example: John Doe
+          description: フルネーム
+        phone:
+          type: string
+          example: +1-555-0199
+          description: 電話番号
+    RegisterResponse:
+      type: object
+      required:
+      - token
+      - user_id
+      properties:
+        token:
+          type: string
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+          description: JWT認証トークン
+        user_id:
+          type: string
+          format: uuid
+          example: 1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d
+          description: 作成したユーザーID
+    LoginRequest:
+      type: object
+      required:
+      - email
+      - password
+      properties:
+        email:
+          type: string
+          format: email
+          example: customer@example.com
+        password:
+          type: string
+          example: SecureP@ss123
+    LoginResponse:
+      type: object
+      required:
+      - token
+      - user_id
+      properties:
+        token:
+          type: string
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+          description: JWT認証トークン
+        user_id:
+          type: string
+          format: uuid
+          example: 1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d
+    PlaceOrderRequest:
+      type: object
+      required:
+      - restaurant_id
+      - items
+      - delivery_address
+      - payment_method
+      properties:
+        restaurant_id:
+          type: string
+          format: uuid
+          example: 8f7d3a1c-9b2e-4f5a-a8c3-6d1e9f2b4c8a
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+        delivery_address:
+          $ref: '#/components/schemas/Address'
+        payment_method:
+          type: string
+          enum:
+          - credit_card
+          - debit_card
+          - paypal
+          - cash
+          example: credit_card
+        payment_method_id:
+          type: string
+          format: uuid
+          example: 3b4c5d6e-7f8a-4b1c-9d2e-3f4a5b6c7d8e
+        coupon_code:
+          type: string
+          example: SAVE10
+        special_instructions:
+          type: string
+          example: Ring doorbell twice
+    ReviewRequest:
+      type: object
+      required:
+      - restaurant_id
+      - order_id
+      - rating
+      properties:
+        restaurant_id:
+          type: string
+          format: uuid
+          example: 8f7d3a1c-9b2e-4f5a-a8c3-6d1e9f2b4c8a
+        order_id:
+          type: string
+          format: uuid
+          example: 5a6b7c8d-9e0f-4a1b-2c3d-4e5f6a7b8c9d
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+          example: 5
+        comment:
+          type: string
+          maxLength: 1000
+          example: Excellent service and delicious food!
+        food_rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+          example: 5
+        delivery_rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+          example: 4
+    ValidateCouponRequest:
+      type: object
+      required:
+      - code
+      - restaurant_id
+      - order_amount
+      properties:
+        code:
+          type: string
+          example: SAVE10
+        restaurant_id:
+          type: string
+          format: uuid
+          example: 8f7d3a1c-9b2e-4f5a-a8c3-6d1e9f2b4c8a
+        order_amount:
+          type: number
+          format: float
+          example: 35.5
+    ValidateCouponResponse:
+      type: object
+      required:
+      - valid
+      - discount_amount
+      properties:
+        valid:
+          type: boolean
+          example: true
+        discount_amount:
+          type: number
+          format: float
+          example: 10.0
+        coupon:
+          $ref: '#/components/schemas/Coupon'
+    FavoriteRequest:
+      type: object
+      required:
+      - restaurant_id
+      properties:
+        restaurant_id:
+          type: string
+          format: uuid
+          example: 8f7d3a1c-9b2e-4f5a-a8c3-6d1e9f2b4c8a
+    PaymentMethod:
+      type: object
+      required:
+      - id
+      - type
+      - last_four
+      - brand
+      - is_default
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 3b4c5d6e-7f8a-4b1c-9d2e-3f4a5b6c7d8e
+        type:
+          type: string
+          enum:
+          - credit_card
+          - debit_card
+          - paypal
+          example: credit_card
+        last_four:
+          type: string
+          example: '4242'
+        brand:
+          type: string
+          example: visa
+        expiry_month:
+          type: integer
+          example: 12
+        expiry_year:
+          type: integer
+          example: 2027
+        is_default:
+          type: boolean
+          example: true
+    AddPaymentMethodRequest:
+      type: object
+      required:
+      - type
+      - card_number
+      - expiry_month
+      - expiry_year
+      - cvv
+      properties:
+        type:
+          type: string
+          enum:
+          - credit_card
+          - debit_card
+          example: credit_card
+        card_number:
+          type: string
+          example: '4242424242424242'
+        expiry_month:
+          type: integer
+          minimum: 1
+          maximum: 12
+          example: 12
+        expiry_year:
+          type: integer
+          example: 2027
+        cvv:
+          type: string
+          example: '123'
+        billing_address:
+          $ref: '#/components/schemas/Address'
+    LoyaltyResponse:
+      type: object
+      required:
+      - total_points
+      - tier
+      properties:
+        total_points:
+          type: integer
+          example: 450
+        tier:
+          type: string
+          enum:
+          - bronze
+          - silver
+          - gold
+          - platinum
+          example: silver
+        available_rewards:
+          type: array
+          items:
+            $ref: '#/components/schemas/Reward'
+    Reward:
+      type: object
+      required:
+      - id
+      - name
+      - points_required
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 8e9f0a1b-2c3d-4e5f-6a7b-8c9d0e1f2a3b
+        name:
+          type: string
+          example: $5 Off Next Order
+        description:
+          type: string
+          example: Redeem for $5 discount on your next order
+        points_required:
+          type: integer
+          example: 500
+        discount_type:
+          type: string
+          enum:
+          - percentage
+          - fixed_amount
+          example: fixed_amount
+        discount_value:
+          type: number
+          format: float
+          example: 5.0
+    TrackingResponse:
+      type: object
+      required:
+      - order_id
+      - status
+      properties:
+        order_id:
+          type: string
+          format: uuid
+          example: 5a6b7c8d-9e0f-4a1b-2c3d-4e5f6a7b8c9d
+        status:
+          type: string
+          enum:
+          - placed
+          - confirmed
+          - preparing
+          - ready
+          - picked_up
+          - on_the_way
+          - delivered
+          - cancelled
+          example: on_the_way
+        driver_name:
+          type: string
+          example: Mike Johnson
+        driver_phone:
+          type: string
+          example: +1-555-0177
+        driver_location:
+          $ref: '#/components/schemas/Location'
+        estimated_arrival:
+          type: string
+          format: date-time
+          example: '2025-10-22T16:30:00Z'
+        timeline:
+          type: array
+          items:
+            $ref: '#/components/schemas/TimelineEvent'
+    Location:
+      type: object
+      required:
+      - latitude
+      - longitude
+      properties:
+        latitude:
+          type: number
+          format: double
+          example: 37.7749
+        longitude:
+          type: number
+          format: double
+          example: -122.4194
+    TimelineEvent:
+      type: object
+      required:
+      - status
+      - timestamp
+      properties:
+        status:
+          type: string
+          example: confirmed
+        timestamp:
+          type: string
+          format: date-time
+          example: '2025-10-22T15:05:00Z'
+    MessageResponse:
+      type: object
+      required:
+      - message
+      properties:
+        message:
+          type: string
+          example: Operation completed successfully
+    Error:
+      type: object
+      required:
+      - error
+      - message
+      properties:
+        error:
+          type: string
+          example: validation_error
+        message:
+          type: string
+          example: Invalid input parameters
+        details:
+          type: object
+          additionalProperties: true
+paths:
+  /auth/register:
+    post:
+      tags:
+      - Authentication
+      summary: 新しい顧客アカウントを登録する
+      description: 'フードデリバリープラットフォームに新しい顧客アカウントを作成します。
+
+        即時認証のために JWT トークンを返します。
+
+        電子メールと電話は一意である必要があります。
+
+        '
+      operationId: registerCustomer
+      requestBody:
+        required: true
+        description: お客様登録内容
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+            examples:
+              newCustomer:
+                summary: 新規顧客登録
+                value:
+                  email: customer@example.com
+                  password: SecureP@ss123
+                  name: John Doe
+                  phone: +1-555-0199
+      responses:
+        '201':
+          description: ユーザーが正常に登録されました
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegisterResponse'
+              examples:
+                success:
+                  summary: 登録成功
+                  value:
+                    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxYTJiM2M0ZCJ9.example
+                    user_id: 1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d
+        '400':
+          description: 無効な入力または電子メールがすでに存在します
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                emailExists:
+                  summary: 重複したメール
+                  value:
+                    error: duplicate_email
+                    message: Email address is already registered
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /auth/login:
+    post:
+      tags:
+      - Authentication
+      summary: 顧客アカウントにログインする
+      description: 'メールアドレスとパスワードで顧客を認証します。
+
+        後続の API 呼び出しで使用する JWT トークンを返します。
+
+        '
+      operationId: loginCustomer
+      requestBody:
+        required: true
+        description: ログイン認証情報
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            examples:
+              login:
+                summary: 顧客ログイン
+                value:
+                  email: customer@example.com
+                  password: SecureP@ss123
+      responses:
+        '200':
+          description: ログイン成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+              examples:
+                success:
+                  summary: ログイン成功
+                  value:
+                    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxYTJiM2M0ZCJ9.example
+                    user_id: 1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d
+        '401':
+          description: 無効な認証情報
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /restaurants:
+    get:
+      tags:
+      - Restaurants
+      summary: レストランの検索と閲覧
+      description: '場所とフィルターに基づいてレストランを見つけます。
+
+        料理の種類、価格帯、評価などによるフィルタリングをサポートします。
+
+        結果は指定された基準に従って並べ替えられ、ページ分割されます。
+
+        '
+      operationId: searchRestaurants
+      parameters:
+      - name: latitude
+        in: query
+        required: false
+        description: 位置ベースの検索に対するユーザーの自由度
+        schema:
+          type: number
+          format: double
+          example: 37.7749
+      - name: longitude
+        in: query
+        required: false
+        description: 位置ベースの検索のためのユーザーの経度
+        schema:
+          type: number
+          format: double
+          example: -122.4194
+      - name: cuisine_type
+        in: query
+        required: false
+        description: 料理の種類で絞り込む
+        schema:
+          type: string
+          example: Italian
+      - name: price_range
+        in: query
+        required: false
+        description: 価格帯で絞り込む
+        schema:
+          type: string
+          enum:
+          - $
+          - $$
+          - $$$
+          - $$$$
+          example: $$
+      - name: min_rating
+        in: query
+        required: false
+        description: 最小定格フィルタ
+        schema:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 5
+          example: 4.0
+      - name: search
+        in: query
+        required: false
+        description: 店名や食材から探す
+        schema:
+          type: string
+          example: pizza
+      - name: sort_by
+        in: query
+        required: false
+        description: 指定したフィールドで結果を並べ替える
+        schema:
+          type: string
+          enum:
+          - rating
+          - delivery_time
+          - delivery_fee
+          - distance
+          default: rating
+          example: rating
+      - name: page
+        in: query
+        required: false
+        description: ページネーションのページ番号
+        schema:
+          type: integer
+          default: 1
+          minimum: 1
+          example: 1
+      - name: limit
+        in: query
+        required: false
+        description: ページごとの結果の数
+        schema:
+          type: integer
+          default: 20
+          minimum: 1
+          maximum: 100
+          example: 20
+      responses:
+        '200':
+          description: レストラン一覧
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  restaurants:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Restaurant'
+                  total:
+                    type: integer
+                  page:
+                    type: integer
+              examples:
+                restaurantList:
+                  summary: レストランの検索結果
+                  value:
+                    restaurants:
+                    - id: 8f7d3a1c-9b2e-4f5a-a8c3-6d1e9f2b4c8a
+                      name: The Golden Spoon
+                      cuisine_type:
+                      - Italian
+                      - Mediterranean
+                      rating: 4.5
+                      review_count: 328
+                      price_range: $$
+                      delivery_fee: 3.99
+                      estimated_delivery_time: 30
+                      status: open
+                    total: 45
+                    page: 1
+        '400':
+          description: 無効なクエリパラメータ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /restaurants/{restaurantId}:
+    get:
+      tags:
+      - Restaurants
+      summary: レストランの詳しい情報を入手する
+      description: '特定のレストランに関する完全な情報を取得します。
+
+        メニューのカテゴリー、営業時間、評価、配達の詳細が含まれます。
+
+        '
+      operationId: getRestaurantById
+      parameters:
+      - name: restaurantId
+        in: path
+        required: true
+        description: 一意のレストラン識別子
+        schema:
+          type: string
+          format: uuid
+          example: 8f7d3a1c-9b2e-4f5a-a8c3-6d1e9f2b4c8a
+      responses:
+        '200':
+          description: レストラン詳細
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Restaurant'
+              examples:
+                restaurantDetail:
+                  summary: レストランの詳細情報
+                  value:
+                    id: 8f7d3a1c-9b2e-4f5a-a8c3-6d1e9f2b4c8a
+                    name: The Golden Spoon
+                    description: 本格的なイタリア料理を楽しめる高級レストラン
+                    cuisine_type:
+                    - Italian
+                    - Mediterranean
+                    phone: +1-555-0123
+                    rating: 4.5
+                    review_count: 328
+                    price_range: $$
+                    delivery_fee: 3.99
+                    minimum_order: 15.0
+                    estimated_delivery_time: 30
+                    status: open
+        '404':
+          description: レストランが見つかりません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /restaurants/{restaurantId}/menu:
+    get:
+      tags:
+      - Menu
+      summary: レストランのメニューを入手する
+      description: 'レストランの完全なメニューを取得します。
+
+        カテゴリや食事制限によるフィルタリングをサポートします。
+
+        '
+      operationId: getRestaurantMenu
+      parameters:
+      - name: restaurantId
+        in: path
+        required: true
+        description: レストラン識別子
+        schema:
+          type: string
+          format: uuid
+          example: 8f7d3a1c-9b2e-4f5a-a8c3-6d1e9f2b4c8a
+      - name: category
+        in: query
+        required: false
+        description: メニューカテゴリーで絞り込む
+        schema:
+          type: string
+          example: Pizza
+      - name: dietary
+        in: query
+        required: false
+        description: 食事制限で絞り込む
+        schema:
+          type: string
+          example: vegetarian
+      responses:
+        '200':
+          description: レストランのメニュー
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/MenuItem'
+                  categories:
+                    type: array
+                    items:
+                      type: string
+              examples:
+                menuItems:
+                  summary: アイテム付きメニュー
+                  value:
+                    items:
+                    - id: 2f3a4b5c-6d7e-4f8a-9b0c-1d2e3f4a5b6c
+                      restaurant_id: 8f7d3a1c-9b2e-4f5a-a8c3-6d1e9f2b4c8a
+                      name: Margherita Pizza
+                      description: フレッシュモッツァレラ、トマトソース、バジル
+                      price: 12.99
+                      category: Pizza
+                      available: true
+                      popular: true
+                    categories:
+                    - Pizza
+                    - Pasta
+                    - Salads
+                    - Desserts
+        '404':
+          description: レストランが見つかりません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /menu-items/{itemId}:
+    get:
+      tags:
+      - Menu
+      summary: メニュー項目の詳細情報を取得する
+      description: '特定のメニュー項目に関する完全な詳細を取得します。
+
+        価格、食事情報、アレルゲン、カスタマイズ オプションが含まれます。
+
+        '
+      operationId: getMenuItemById
+      parameters:
+      - name: itemId
+        in: path
+        required: true
+        description: メニュー項目の識別子
+        schema:
+          type: string
+          format: uuid
+          example: 2f3a4b5c-6d7e-4f8a-9b0c-1d2e3f4a5b6c
+      responses:
+        '200':
+          description: メニュー項目の詳細
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MenuItem'
+              examples:
+                itemDetail:
+                  summary: 詳しいメニュー項目
+                  value:
+                    id: 2f3a4b5c-6d7e-4f8a-9b0c-1d2e3f4a5b6c
+                    restaurant_id: 8f7d3a1c-9b2e-4f5a-a8c3-6d1e9f2b4c8a
+                    name: Margherita Pizza
+                    description: フレッシュモッツァレラ、トマトソース、バジル
+                    price: 12.99
+                    category: Pizza
+                    dietary_info:
+                    - vegetarian
+                    allergens:
+                    - dairy
+                    - wheat
+                    available: true
+        '404':
+          description: メニュー項目が見つかりません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /orders:
+    get:
+      tags:
+      - Orders
+      summary: 顧客の注文履歴を取得する
+      description: '認証された顧客の注文履歴を取得します。
+
+        ステータスとページネーションによるフィルタリングをサポートします。
+
+        注文は新しい順に返されます。
+
+        '
+      operationId: listOrders
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: status
+        in: query
+        required: false
+        description: 注文ステータスによるフィルター
+        schema:
+          type: string
+          enum:
+          - placed
+          - confirmed
+          - preparing
+          - ready
+          - picked_up
+          - on_the_way
+          - delivered
+          - cancelled
+          example: delivered
+      - name: page
+        in: query
+        required: false
+        description: ページ番号
+        schema:
+          type: integer
+          default: 1
+          minimum: 1
+      - name: limit
+        in: query
+        required: false
+        description: ページごとの結果
+        schema:
+          type: integer
+          default: 20
+          minimum: 1
+          maximum: 100
+      responses:
+        '200':
+          description: 注文一覧
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  orders:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Order'
+                  total:
+                    type: integer
+              examples:
+                orderHistory:
+                  summary: 注文履歴
+                  value:
+                    orders:
+                    - id: 5a6b7c8d-9e0f-4a1b-2c3d-4e5f6a7b8c9d
+                      total_amount: 48.64
+                      status: delivered
+                      created_at: '2025-10-20T15:00:00Z'
+                    total: 12
+        '401':
+          description: 無許可
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      tags:
+      - Orders
+      summary: 新しい注文をする
+      description: '新しい食品配達の注文を出します。
+
+        レストランのステータス、メニュー項目、支払い方法を検証します。
+
+        クーポンコードが提供されている場合は適用されます。
+
+        '
+      operationId: placeOrder
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        description: 注文の詳細
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlaceOrderRequest'
+            examples:
+              newOrder:
+                summary: 新しい注文をする
+                value:
+                  restaurant_id: 8f7d3a1c-9b2e-4f5a-a8c3-6d1e9f2b4c8a
+                  items:
+                  - menu_item_id: 2f3a4b5c-6d7e-4f8a-9b0c-1d2e3f4a5b6c
+                    quantity: 2
+                    price: 12.99
+                  delivery_address:
+                    street: 123 Main Street
+                    city: San Francisco
+                    state: CA
+                    postal_code: '94102'
+                    country: USA
+                  payment_method: credit_card
+                  payment_method_id: 3b4c5d6e-7f8a-4b1c-9d2e-3f4a5b6c7d8e
+                  special_instructions: Ring doorbell twice
+      responses:
+        '201':
+          description: 注文は正常に完了しました
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+              examples:
+                orderPlaced:
+                  summary: 注文が作成されました
+                  value:
+                    id: 5a6b7c8d-9e0f-4a1b-2c3d-4e5f6a7b8c9d
+                    total_amount: 48.64
+                    status: placed
+                    estimated_delivery_time: '2025-10-22T16:30:00Z'
+        '400':
+          description: 注文データが無効かレストランが閉店している
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 無許可
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: レストランまたはメニュー項目が見つかりません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 支払い処理が失敗したか、最低注文額を満たしていませんでした
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /orders/{orderId}:
+    get:
+      tags:
+      - Orders
+      summary: 注文の詳細を取得し、配送状況を追跡する
+      description: '特定の注文に関する完全な詳細を取得します。
+
+        現在のステータスと配送追跡情報が含まれます。
+
+        '
+      operationId: getOrderById
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: orderId
+        in: path
+        required: true
+        description: 注文識別子
+        schema:
+          type: string
+          format: uuid
+          example: 5a6b7c8d-9e0f-4a1b-2c3d-4e5f6a7b8c9d
+      responses:
+        '200':
+          description: 注文の詳細
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+              examples:
+                orderDetail:
+                  summary: 注文の詳細を完了する
+                  value:
+                    id: 5a6b7c8d-9e0f-4a1b-2c3d-4e5f6a7b8c9d
+                    customer_id: 1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d
+                    restaurant_id: 8f7d3a1c-9b2e-4f5a-a8c3-6d1e9f2b4c8a
+                    total_amount: 48.64
+                    status: on_the_way
+                    created_at: '2025-10-22T15:00:00Z'
+        '401':
+          description: 無許可
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: あなたの注文ではありません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 注文が見つかりません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      tags:
+      - Orders
+      summary: 注文をキャンセルする
+      description: '注文がまだ確認されていない場合はキャンセルします。
+
+        注文は特定の期間内にのみキャンセルできます。
+
+        '
+      operationId: cancelOrder
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: orderId
+        in: path
+        required: true
+        description: 注文識別子
+        schema:
+          type: string
+          format: uuid
+          example: 5a6b7c8d-9e0f-4a1b-2c3d-4e5f6a7b8c9d
+      responses:
+        '200':
+          description: 注文は正常にキャンセルされました
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+              examples:
+                cancelled:
+                  summary: 注文がキャンセルされました
+                  value:
+                    message: Order cancelled successfully
+        '400':
+          description: この段階では注文をキャンセルすることはできません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 無許可
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: あなたの注文ではありません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 注文が見つかりません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /orders/{orderId}/track:
+    get:
+      tags:
+      - Orders
+      summary: リアルタイムの注文追跡情報を取得する
+      description: 'アクティブな注文のリアルタイムの追跡情報を取得します。
+
+        ドライバーの位置、到着予定時刻、ステータスのタイムラインが含まれます。
+
+        '
+      operationId: trackOrder
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: orderId
+        in: path
+        required: true
+        description: 注文識別子
+        schema:
+          type: string
+          format: uuid
+          example: 5a6b7c8d-9e0f-4a1b-2c3d-4e5f6a7b8c9d
+      responses:
+        '200':
+          description: 注文追跡情報
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrackingResponse'
+              examples:
+                tracking:
+                  summary: ライブ追跡データ
+                  value:
+                    order_id: 5a6b7c8d-9e0f-4a1b-2c3d-4e5f6a7b8c9d
+                    status: on_the_way
+                    driver_name: Mike Johnson
+                    driver_phone: +1-555-0177
+                    driver_location:
+                      latitude: 37.7749
+                      longitude: -122.4194
+                    estimated_arrival: '2025-10-22T16:30:00Z'
+                    timeline:
+                    - status: placed
+                      timestamp: '2025-10-22T15:00:00Z'
+                    - status: confirmed
+                      timestamp: '2025-10-22T15:05:00Z'
+                    - status: preparing
+                      timestamp: '2025-10-22T15:10:00Z'
+        '401':
+          description: 無許可
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: あなたの注文ではありません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 注文が見つかりません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /reviews:
+    post:
+      tags:
+      - Reviews
+      summary: レストランのレビューを投稿する
+      description: '注文完了後にレストランのレビューを作成します。
+
+        顧客は注文したレストランのみをレビューできます。
+
+        '
+      operationId: createReview
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        description: レビューの詳細
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewRequest'
+            examples:
+              review:
+                summary: レビューを送信する
+                value:
+                  restaurant_id: 8f7d3a1c-9b2e-4f5a-a8c3-6d1e9f2b4c8a
+                  order_id: 5a6b7c8d-9e0f-4a1b-2c3d-4e5f6a7b8c9d
+                  rating: 5
+                  comment: Amazing food and quick delivery!
+                  food_rating: 5
+                  delivery_rating: 4
+      responses:
+        '201':
+          description: レビューが正常に送信されました
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+              examples:
+                reviewCreated:
+                  summary: レビューが作成されました
+                  value:
+                    id: 4b5c6d7e-8f9a-4b0c-1d2e-3f4a5b6c7d8e
+                    rating: 5
+                    comment: Amazing food and quick delivery!
+                    created_at: '2025-10-22T18:00:00Z'
+        '400':
+          description: レビューデータが無効か、すでにレビューされています
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 無許可
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: レストランまたは注文が見つかりません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /restaurants/{restaurantId}/reviews:
+    get:
+      tags:
+      - Reviews
+      summary: レストランのレビューを取得する
+      description: '特定のレストランの顧客レビューを取得します。
+
+        評価による並べ替えとフィルタリングをサポートします。
+
+        '
+      operationId: getRestaurantReviews
+      parameters:
+      - name: restaurantId
+        in: path
+        required: true
+        description: レストラン識別子
+        schema:
+          type: string
+          format: uuid
+          example: 8f7d3a1c-9b2e-4f5a-a8c3-6d1e9f2b4c8a
+      - name: sort_by
+        in: query
+        required: false
+        description: 指定した基準でレビューを並べ替えます
+        schema:
+          type: string
+          enum:
+          - recent
+          - rating_high
+          - rating_low
+          default: recent
+      - name: min_rating
+        in: query
+        required: false
+        description: 最小定格フィルタ
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 5
+      - name: page
+        in: query
+        required: false
+        description: ページ番号
+        schema:
+          type: integer
+          default: 1
+          minimum: 1
+      - name: limit
+        in: query
+        required: false
+        description: ページごとの結果
+        schema:
+          type: integer
+          default: 20
+          minimum: 1
+          maximum: 100
+      responses:
+        '200':
+          description: レビュー一覧
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  reviews:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Review'
+                  average_rating:
+                    type: number
+                    format: float
+                  total:
+                    type: integer
+              examples:
+                reviewList:
+                  summary: レストランのレビュー
+                  value:
+                    reviews:
+                    - id: 4b5c6d7e-8f9a-4b0c-1d2e-3f4a5b6c7d8e
+                      customer_name: John Doe
+                      rating: 5
+                      comment: Amazing food and quick delivery!
+                      created_at: '2025-10-22T18:00:00Z'
+                    average_rating: 4.5
+                    total: 328
+        '404':
+          description: レストランが見つかりません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /coupons:
+    get:
+      tags:
+      - Coupons
+      summary: ユーザーが利用できるクーポンを取得する
+      description: '認証されたユーザーが利用できるすべての割引クーポンを取得します。
+
+        レストランごとに絞り込むことができます。
+
+        '
+      operationId: listCoupons
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: restaurant_id
+        in: query
+        required: false
+        description: レストランごとにクーポンをフィルタリングする
+        schema:
+          type: string
+          format: uuid
+          example: 8f7d3a1c-9b2e-4f5a-a8c3-6d1e9f2b4c8a
+      responses:
+        '200':
+          description: 利用可能なクーポン一覧
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Coupon'
+              examples:
+                couponList:
+                  summary: 利用可能なクーポン
+                  value:
+                  - id: 6c7d8e9f-0a1b-4c2d-3e4f-5a6b7c8d9e0f
+                    code: SAVE10
+                    description: 注文から 10 ドル割引
+                    discount_type: fixed_amount
+                    discount_value: 10.0
+                    minimum_order_amount: 25.0
+                    valid_until: '2025-12-31T23:59:59Z'
+        '401':
+          description: 無許可
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /coupons/validate:
+    post:
+      tags:
+      - Coupons
+      summary: クーポンコードを検証する
+      description: '注文基準に照らしてクーポン コードを検証します。
+
+        有効な場合は割引額を返します。
+
+        '
+      operationId: validateCoupon
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        description: クーポン検証の詳細
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ValidateCouponRequest'
+            examples:
+              validation:
+                summary: クーポンの検証
+                value:
+                  code: SAVE10
+                  restaurant_id: 8f7d3a1c-9b2e-4f5a-a8c3-6d1e9f2b4c8a
+                  order_amount: 35.5
+      responses:
+        '200':
+          description: クーポンは有効です
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidateCouponResponse'
+              examples:
+                valid:
+                  summary: 有効なクーポン
+                  value:
+                    valid: true
+                    discount_amount: 10.0
+        '400':
+          description: クーポンコードが無効か適用されません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 無許可
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: クーポンが見つかりませんでした
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /favorites:
+    get:
+      tags:
+      - Favorites
+      summary: ユーザーのお気に入りのレストランを取得する
+      description: 'ユーザーがお気に入りとしてマークしたレストランのリストを取得します。
+
+        '
+      operationId: listFavorites
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: お気に入りのレストランのリスト
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Restaurant'
+              examples:
+                favorites:
+                  summary: お気に入りのレストラン
+                  value:
+                  - id: 8f7d3a1c-9b2e-4f5a-a8c3-6d1e9f2b4c8a
+                    name: The Golden Spoon
+                    rating: 4.5
+        '401':
+          description: 無許可
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      tags:
+      - Favorites
+      summary: レストランをお気に入りに追加する
+      description: 'ユーザーのお気に入りリストにレストランを追加します。
+
+        '
+      operationId: addFavorite
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        description: お気に入りに追加するレストラン
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FavoriteRequest'
+            examples:
+              addFavorite:
+                summary: お気に入りに追加
+                value:
+                  restaurant_id: 8f7d3a1c-9b2e-4f5a-a8c3-6d1e9f2b4c8a
+      responses:
+        '201':
+          description: レストランがお気に入りに追加されました
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+              examples:
+                added:
+                  summary: 正常に追加されました
+                  value:
+                    message: Restaurant added to favorites
+        '400':
+          description: すでにお気に入りに入っています
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 無許可
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: レストランが見つかりません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /favorites/{restaurantId}:
+    delete:
+      tags:
+      - Favorites
+      summary: レストランをお気に入りから削除する
+      description: 'ユーザーのお気に入りリストからレストランを削除します。
+
+        '
+      operationId: removeFavorite
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: restaurantId
+        in: path
+        required: true
+        description: レストラン識別子
+        schema:
+          type: string
+          format: uuid
+          example: 8f7d3a1c-9b2e-4f5a-a8c3-6d1e9f2b4c8a
+      responses:
+        '200':
+          description: レストランがお気に入りから削除されました
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+              examples:
+                removed:
+                  summary: 正常に削除されました
+                  value:
+                    message: Restaurant removed from favorites
+        '401':
+          description: 無許可
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: お気に入りにレストランが見つかりませんでした
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /addresses:
+    get:
+      tags:
+      - Addresses
+      summary: ユーザーが保存した配送先住所を取得する
+      description: '認証されたユーザーの保存されているすべての配送先アドレスを取得します。
+
+        '
+      operationId: listAddresses
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: 保存されているアドレスのリスト
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Address'
+              examples:
+                addressList:
+                  summary: 保存されたアドレス
+                  value:
+                  - id: 7a8b9c0d-1e2f-4a3b-5c6d-7e8f9a0b1c2d
+                    street: 123 Main Street
+                    city: San Francisco
+                    state: CA
+                    postal_code: '94102'
+                    country: USA
+        '401':
+          description: 無許可
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      tags:
+      - Addresses
+      summary: 新しい配送先住所を追加する
+      description: '認証されたユーザーの新しい配送先アドレスを作成します。
+
+        '
+      operationId: createAddress
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        description: 住所詳細
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Address'
+            examples:
+              newAddress:
+                summary: 新しいアドレスを追加
+                value:
+                  street: 456 Oak Avenue
+                  apartment: Unit 2
+                  city: San Francisco
+                  state: CA
+                  postal_code: '94103'
+                  country: USA
+      responses:
+        '201':
+          description: アドレスが正常に追加されました
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  address:
+                    $ref: '#/components/schemas/Address'
+              examples:
+                addressCreated:
+                  summary: アドレスが作成されました
+                  value:
+                    id: 7a8b9c0d-1e2f-4a3b-5c6d-7e8f9a0b1c2d
+                    address:
+                      street: 456 Oak Avenue
+                      city: San Francisco
+                      state: CA
+                      postal_code: '94103'
+                      country: USA
+        '400':
+          description: 無効な住所データ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 無許可
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /addresses/{addressId}:
+    put:
+      tags:
+      - Addresses
+      summary: 保存されている配送先住所を更新する
+      description: '既存の配送先住所を更新します。
+
+        '
+      operationId: updateAddress
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: addressId
+        in: path
+        required: true
+        description: アドレス識別子
+        schema:
+          type: string
+          format: uuid
+          example: 7a8b9c0d-1e2f-4a3b-5c6d-7e8f9a0b1c2d
+      requestBody:
+        required: true
+        description: 住所の詳細を更新しました
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Address'
+            examples:
+              updateAddress:
+                summary: 住所を更新する
+                value:
+                  street: 456 Oak Avenue
+                  apartment: Unit 3
+                  city: San Francisco
+                  state: CA
+                  postal_code: '94103'
+                  country: USA
+      responses:
+        '200':
+          description: アドレスが正常に更新されました
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Address'
+              examples:
+                updated:
+                  summary: 住所が更新されました
+                  value:
+                    id: 7a8b9c0d-1e2f-4a3b-5c6d-7e8f9a0b1c2d
+                    street: 456 Oak Avenue
+                    apartment: Unit 3
+                    city: San Francisco
+                    state: CA
+                    postal_code: '94103'
+                    country: USA
+        '400':
+          description: 無効な住所データ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 無許可
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 住所が見つかりません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      tags:
+      - Addresses
+      summary: 保存した配送先住所を削除する
+      description: 'ユーザーの保存された住所から配送先住所を削除します。
+
+        '
+      operationId: deleteAddress
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: addressId
+        in: path
+        required: true
+        description: アドレス識別子
+        schema:
+          type: string
+          format: uuid
+          example: 7a8b9c0d-1e2f-4a3b-5c6d-7e8f9a0b1c2d
+      responses:
+        '204':
+          description: アドレスが正常に削除されました
+        '401':
+          description: 無許可
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 住所が見つかりません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /payment-methods:
+    get:
+      tags:
+      - Payment Methods
+      summary: ユーザーが保存した支払い方法を取得する
+      description: '認証されたユーザーの保存されたすべての支払い方法を取得します。
+
+        機密性の高いカードの詳細はマスクされます。
+
+        '
+      operationId: listPaymentMethods
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: 保存されている支払い方法のリスト
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PaymentMethod'
+              examples:
+                paymentMethods:
+                  summary: 保存された支払い方法
+                  value:
+                  - id: 3b4c5d6e-7f8a-4b1c-9d2e-3f4a5b6c7d8e
+                    type: credit_card
+                    last_four: '4242'
+                    brand: visa
+                    expiry_month: 12
+                    expiry_year: 2027
+                    is_default: true
+        '401':
+          description: 無許可
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      tags:
+      - Payment Methods
+      summary: 新しい支払い方法を追加する
+      description: 'ユーザーのアカウントに新しい支払い方法を追加します。
+
+        カード情報は安全にトークン化されます。
+
+        '
+      operationId: createPaymentMethod
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        description: お支払い方法の詳細
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddPaymentMethodRequest'
+            examples:
+              addCard:
+                summary: クレジットカードを追加
+                value:
+                  type: credit_card
+                  card_number: '4242424242424242'
+                  expiry_month: 12
+                  expiry_year: 2027
+                  cvv: '123'
+      responses:
+        '201':
+          description: 支払い方法が正常に追加されました
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  type:
+                    type: string
+                  last_four:
+                    type: string
+              examples:
+                paymentMethodCreated:
+                  summary: 支払い方法を追加しました
+                  value:
+                    id: 3b4c5d6e-7f8a-4b1c-9d2e-3f4a5b6c7d8e
+                    type: credit_card
+                    last_four: '4242'
+        '400':
+          description: 無効な支払い方法データ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 無許可
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 支払い方法の検証に失敗しました
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /loyalty:
+    get:
+      tags:
+      - Loyalty
+      summary: ユーザーのロイヤルティ ポイントと特典を獲得する
+      description: 'ユーザーのロイヤルティ プログラムのステータスを取得します。
+
+        ポイント残高、ティアレベル、利用可能な報酬が含まれます。
+
+        '
+      operationId: getLoyaltyStatus
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: ロイヤルティ プログラム情報
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoyaltyResponse'
+              examples:
+                loyaltyInfo:
+                  summary: ロイヤルティステータス
+                  value:
+                    total_points: 450
+                    tier: silver
+                    available_rewards:
+                    - id: 8e9f0a1b-2c3d-4e5f-6a7b-8c9d0e1f2a3b
+                      name: $5 Off Next Order
+                      points_required: 500
+                      discount_type: fixed_amount
+                      discount_value: 5.0
+        '401':
+          description: 無許可
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'

@@ -1,0 +1,2172 @@
+openapi: 3.0.3
+info:
+  title: Social Media Platform API
+  version: 1.4.0
+  description: '包括的なソーシャル メディアおよびブログ プラットフォーム API。
+
+    機能には、ユーザー プロフィール、投稿、コメント、いいね、フォロワー、メッセージング、通知が含まれます。
+
+    ほとんどのエンドポイントには JWT ベースの認証が必要です。
+
+
+    ## Changelog
+
+
+    ### Version 1.4.0 (2025-10-22)
+
+    - Complete OpenAPI 3.0 compliance with operationIds and tags
+
+    - Added comprehensive request/response examples
+
+    - Extracted all inline schemas to reusable components
+
+    - Enhanced error handling with detailed schemas
+
+    - Added ApiKeyAuth for third-party integrations
+
+    - Improved parameter descriptions and validation
+
+
+    ### Version 1.3.0 (2025-06-15)
+
+    - Added hashtag search functionality
+
+    - Enhanced media upload support
+
+
+    ### Version 1.2.0 (2025-03-10)
+
+    - Implemented nested comment replies
+
+    - Added post sharing features
+
+
+    ### Version 1.1.0 (2025-01-20)
+
+    - Added notification preferences
+
+    - Enhanced search capabilities
+
+
+    ### Version 1.0.0 (2024-11-01)
+
+    - Initial release with core social features
+
+    '
+  contact:
+    name: Social Platform API Support
+    email: api-support@social-demo.com
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+servers:
+- url: http://localhost:4011
+  description: Prism Mock サーバー (ローカル テスト)
+- url: https://api.social-demo.com/v1
+  description: 生産環境
+- url: https://api.staging.social-demo.com/v1
+  description: ステージング環境
+- url: https://api.dev.social-demo.com/v1
+  description: 開発環境
+tags:
+- name: Authentication
+  description: ユーザー認証と登録
+- name: Users
+  description: ユーザープロファイルとアカウント管理
+- name: Follow
+  description: ユーザーのフォロー/フォロー解除と接続の表示
+- name: Posts
+  description: 投稿の作成、読み取り、更新、削除
+- name: Likes
+  description: 投稿に「いいね！」と「いいね！」
+- name: Comments
+  description: 投稿にコメントし、コメントを管理する
+- name: Messages
+  description: ユーザー間のダイレクトメッセージ
+- name: Notifications
+  description: ユーザーへの通知とアラート
+- name: Search
+  description: ユーザーと投稿を検索する
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT 認証トークン。 Authorization ヘッダーに「Bearer {token}」として含めます
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: サードパーティアプリ統合用の API キー
+  schemas:
+    User:
+      type: object
+      required:
+      - id
+      - username
+      - email
+      - created_at
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 123e4567-e89b-12d3-a456-426614174000
+          description: 一意のユーザー識別子
+        username:
+          type: string
+          example: johndoe
+          minLength: 3
+          maxLength: 30
+          description: 一意のユーザー名
+        email:
+          type: string
+          format: email
+          example: john.doe@example.com
+          description: ユーザーのメールアドレス
+        display_name:
+          type: string
+          example: John Doe
+          description: 表示名
+        bio:
+          type: string
+          example: Software developer and coffee enthusiast
+          maxLength: 500
+          description: ユーザーの経歴
+        avatar_url:
+          type: string
+          format: uri
+          example: https://cdn.social-demo.com/avatars/johndoe.jpg
+          description: プロフィール写真のURL
+        followers_count:
+          type: integer
+          example: 1523
+          description: フォロワー数
+        following_count:
+          type: integer
+          example: 342
+          description: フォローされているユーザーの数
+        created_at:
+          type: string
+          format: date-time
+          example: '2024-11-15T10:30:00Z'
+          description: アカウント作成のタイムスタンプ
+        verified:
+          type: boolean
+          example: false
+          description: 認証済みアカウントのステータス
+    Post:
+      type: object
+      required:
+      - id
+      - author_id
+      - content
+      - created_at
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 2a3b4c5d-6e7f-8a9b-0c1d-2e3f4a5b6c7d
+          description: 一意の投稿識別子
+        author_id:
+          type: string
+          format: uuid
+          example: 123e4567-e89b-12d3-a456-426614174000
+          description: 作者のユーザーID
+        author:
+          $ref: '#/components/schemas/User'
+        content:
+          type: string
+          example: Just launched my new project! Check it out 🚀
+          maxLength: 5000
+          description: 投稿内容
+        media_urls:
+          type: array
+          items:
+            type: string
+            format: uri
+          example:
+          - https://cdn.social-demo.com/media/post123.jpg
+          description: 添付メディアのURL
+        likes_count:
+          type: integer
+          example: 42
+          description: いいね数
+        comments_count:
+          type: integer
+          example: 7
+          description: コメント数
+        shares_count:
+          type: integer
+          example: 3
+          description: 株式数
+        created_at:
+          type: string
+          format: date-time
+          example: '2025-10-22T14:30:00Z'
+          description: 作成後のタイムスタンプ
+        updated_at:
+          type: string
+          format: date-time
+          example: '2025-10-22T14:30:00Z'
+          description: 最終更新タイムスタンプ
+        tags:
+          type: array
+          items:
+            type: string
+          example:
+          - coding
+          - project
+          - launch
+          description: 投稿タグ/ハッシュタグ
+    Comment:
+      type: object
+      required:
+      - id
+      - post_id
+      - author_id
+      - content
+      - created_at
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 3b4c5d6e-7f8a-9b0c-1d2e-3f4a5b6c7d8e
+          description: 一意のコメント識別子
+        post_id:
+          type: string
+          format: uuid
+          example: 2a3b4c5d-6e7f-8a9b-0c1d-2e3f4a5b6c7d
+          description: このコメントが属する投稿ID
+        author_id:
+          type: string
+          format: uuid
+          example: 123e4567-e89b-12d3-a456-426614174000
+          description: コメント投稿者のユーザーID
+        author:
+          $ref: '#/components/schemas/User'
+        content:
+          type: string
+          example: Congratulations! Looks amazing!
+          maxLength: 2000
+          description: コメント内容
+        likes_count:
+          type: integer
+          example: 5
+          description: コメントの「いいね！」の数
+        created_at:
+          type: string
+          format: date-time
+          example: '2025-10-22T15:00:00Z'
+          description: コメント作成タイムスタンプ
+        parent_comment_id:
+          type: string
+          format: uuid
+          nullable: true
+          example: null
+          description: ネストされた返信の親コメント ID
+    Message:
+      type: object
+      required:
+      - id
+      - sender_id
+      - recipient_id
+      - content
+      - created_at
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 4c5d6e7f-8a9b-0c1d-2e3f-4a5b6c7d8e9f
+          description: 一意のメッセージ識別子
+        sender_id:
+          type: string
+          format: uuid
+          example: 123e4567-e89b-12d3-a456-426614174000
+          description: 送信者のユーザーID
+        recipient_id:
+          type: string
+          format: uuid
+          example: 987e6543-a21b-43c5-b654-321098765432
+          description: 受信者のユーザーID
+        content:
+          type: string
+          example: Hey, loved your recent post!
+          maxLength: 1000
+          description: メッセージ内容
+        read:
+          type: boolean
+          example: false
+          description: メッセージの既読ステータス
+        created_at:
+          type: string
+          format: date-time
+          example: '2025-10-22T16:00:00Z'
+          description: メッセージ送信タイムスタンプ
+    Notification:
+      type: object
+      required:
+      - id
+      - user_id
+      - type
+      - created_at
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 5d6e7f8a-9b0c-1d2e-3f4a-5b6c7d8e9f0a
+          description: 一意の通知識別子
+        user_id:
+          type: string
+          format: uuid
+          example: 123e4567-e89b-12d3-a456-426614174000
+          description: 通知を受け取るユーザーID
+        type:
+          type: string
+          enum:
+          - like
+          - comment
+          - follow
+          - mention
+          - message
+          example: like
+          description: 通知の種類
+        content:
+          type: string
+          example: johndoe liked your post
+          description: 通知メッセージ
+        related_id:
+          type: string
+          format: uuid
+          example: 2a3b4c5d-6e7f-8a9b-0c1d-2e3f4a5b6c7d
+          description: 関連エンティティ（投稿、コメントなど）のID
+        read:
+          type: boolean
+          example: false
+          description: 読み取りステータス
+        created_at:
+          type: string
+          format: date-time
+          example: '2025-10-22T17:00:00Z'
+          description: 通知作成のタイムスタンプ
+    RegisterRequest:
+      type: object
+      required:
+      - username
+      - email
+      - password
+      properties:
+        username:
+          type: string
+          minLength: 3
+          maxLength: 30
+          example: johndoe
+          description: 希望のユーザー名
+        email:
+          type: string
+          format: email
+          example: john.doe@example.com
+          description: 電子メールアドレス
+        password:
+          type: string
+          format: password
+          minLength: 8
+          example: SecureP@ss123
+          description: パスワード (8文字以上)
+        display_name:
+          type: string
+          example: John Doe
+          description: 表示名 (オプション)
+    RegisterResponse:
+      type: object
+      required:
+      - user
+      - token
+      properties:
+        user:
+          $ref: '#/components/schemas/User'
+        token:
+          type: string
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+          description: JWT認証トークン
+    LoginRequest:
+      type: object
+      required:
+      - email
+      - password
+      properties:
+        email:
+          type: string
+          format: email
+          example: john.doe@example.com
+        password:
+          type: string
+          example: SecureP@ss123
+    LoginResponse:
+      type: object
+      required:
+      - token
+      - user
+      properties:
+        token:
+          type: string
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+          description: JWT認証トークン
+        user:
+          $ref: '#/components/schemas/User'
+    CreatePostRequest:
+      type: object
+      required:
+      - content
+      properties:
+        content:
+          type: string
+          maxLength: 5000
+          example: Just launched my new project! 🚀
+        media_urls:
+          type: array
+          items:
+            type: string
+            format: uri
+          maxItems: 10
+          example:
+          - https://cdn.social-demo.com/media/image.jpg
+        tags:
+          type: array
+          items:
+            type: string
+          maxItems: 10
+          example:
+          - coding
+          - project
+    UpdatePostRequest:
+      type: object
+      properties:
+        content:
+          type: string
+          maxLength: 5000
+          example: Updated post content
+        tags:
+          type: array
+          items:
+            type: string
+          example:
+          - coding
+          - update
+    CreateCommentRequest:
+      type: object
+      required:
+      - content
+      properties:
+        content:
+          type: string
+          maxLength: 2000
+          example: Great work on this!
+        parent_comment_id:
+          type: string
+          format: uuid
+          description: ネストされた返信の親コメントの ID
+    SendMessageRequest:
+      type: object
+      required:
+      - recipient_id
+      - content
+      properties:
+        recipient_id:
+          type: string
+          format: uuid
+          example: 987e6543-a21b-43c5-b654-321098765432
+        content:
+          type: string
+          maxLength: 1000
+          example: Hey, loved your recent post!
+    Conversation:
+      type: object
+      required:
+      - user
+      - last_message
+      - unread_count
+      properties:
+        user:
+          $ref: '#/components/schemas/User'
+        last_message:
+          $ref: '#/components/schemas/Message'
+        unread_count:
+          type: integer
+          example: 3
+    PaginatedUsers:
+      type: object
+      required:
+      - users
+      - total
+      - page
+      properties:
+        users:
+          type: array
+          items:
+            $ref: '#/components/schemas/User'
+        total:
+          type: integer
+          example: 150
+        page:
+          type: integer
+          example: 1
+    PaginatedPosts:
+      type: object
+      required:
+      - posts
+      - total
+      - page
+      properties:
+        posts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Post'
+        total:
+          type: integer
+          example: 245
+        page:
+          type: integer
+          example: 1
+    PaginatedComments:
+      type: object
+      required:
+      - comments
+      - total
+      properties:
+        comments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Comment'
+        total:
+          type: integer
+          example: 28
+    PaginatedMessages:
+      type: object
+      required:
+      - messages
+      - total
+      properties:
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/Message'
+        total:
+          type: integer
+          example: 45
+    PaginatedNotifications:
+      type: object
+      required:
+      - notifications
+      - total
+      - unread_count
+      properties:
+        notifications:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notification'
+        total:
+          type: integer
+          example: 120
+        unread_count:
+          type: integer
+          example: 15
+    SearchResults:
+      type: object
+      required:
+      - total
+      properties:
+        users:
+          type: array
+          items:
+            $ref: '#/components/schemas/User'
+        posts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Post'
+        total:
+          type: integer
+          example: 75
+    MessageResponse:
+      type: object
+      required:
+      - message
+      properties:
+        message:
+          type: string
+          example: Operation completed successfully
+    Error:
+      type: object
+      required:
+      - error
+      - message
+      properties:
+        error:
+          type: string
+          example: validation_error
+          description: エラーコード
+        message:
+          type: string
+          example: Invalid input parameters
+          description: 人間が読めるエラーメッセージ
+        details:
+          type: object
+          additionalProperties: true
+          description: 追加のエラーの詳細
+paths:
+  /auth/register:
+    post:
+      tags:
+      - Authentication
+      summary: 新しいユーザーアカウントを登録する
+      description: 'ソーシャル プラットフォーム上に新しいユーザー アカウントを作成します。
+
+        ユーザー名と電子メールは一意である必要があります。
+
+        ユーザー プロファイルと認証トークンを返します。
+
+        '
+      operationId: registerUser
+      requestBody:
+        required: true
+        description: ユーザー登録内容
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+            examples:
+              newUser:
+                summary: 新規ユーザー登録
+                value:
+                  username: johndoe
+                  email: john.doe@example.com
+                  password: SecureP@ss123
+                  display_name: John Doe
+      responses:
+        '201':
+          description: ユーザーが正常に登録されました
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegisterResponse'
+              examples:
+                success:
+                  summary: 登録成功
+                  value:
+                    user:
+                      id: 123e4567-e89b-12d3-a456-426614174000
+                      username: johndoe
+                      email: john.doe@example.com
+                      display_name: John Doe
+                      followers_count: 0
+                      following_count: 0
+                      verified: false
+                      created_at: '2025-10-22T10:00:00Z'
+                    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.example
+        '400':
+          description: 入力が無効か、ユーザー名/メールアドレスがすでに存在します
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                usernameExists:
+                  summary: ユーザー名はすでに取得されています
+                  value:
+                    error: duplicate_username
+                    message: Username is already taken
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /auth/login:
+    post:
+      tags:
+      - Authentication
+      summary: ログインしてアクセストークンを受け取る
+      description: '電子メールとパスワードでユーザーを認証します。
+
+        後続のリクエストで使用する JWT トークンを返します。
+
+        '
+      operationId: loginUser
+      requestBody:
+        required: true
+        description: ログイン認証情報
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            examples:
+              login:
+                summary: ユーザーログイン
+                value:
+                  email: john.doe@example.com
+                  password: SecureP@ss123
+      responses:
+        '200':
+          description: ログイン成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+              examples:
+                success:
+                  summary: ログイン成功
+                  value:
+                    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.example
+                    user:
+                      id: 123e4567-e89b-12d3-a456-426614174000
+                      username: johndoe
+                      email: john.doe@example.com
+        '401':
+          description: 無効な認証情報
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                invalidCredentials:
+                  summary: 間違った認証情報
+                  value:
+                    error: invalid_credentials
+                    message: Email or password is incorrect
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /users/{username}:
+    get:
+      tags:
+      - Users
+      summary: ユーザー名でユーザープロフィールを取得する
+      description: 'ユーザーの公開プロフィール情報を取得します。
+
+        ユーザーの詳細、フォロワー数、検証ステータスを返します。
+
+        '
+      operationId: getUserProfile
+      parameters:
+      - name: username
+        in: path
+        required: true
+        description: 検索するユーザー名
+        schema:
+          type: string
+          example: johndoe
+      responses:
+        '200':
+          description: ユーザープロフィール
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+              examples:
+                userProfile:
+                  summary: ユーザープロフィールデータ
+                  value:
+                    id: 123e4567-e89b-12d3-a456-426614174000
+                    username: johndoe
+                    display_name: John Doe
+                    bio: Software developer and coffee enthusiast
+                    avatar_url: https://cdn.social-demo.com/avatars/johndoe.jpg
+                    followers_count: 1523
+                    following_count: 342
+                    verified: false
+                    created_at: '2024-11-15T10:30:00Z'
+        '404':
+          description: ユーザーが見つかりません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /users/{username}/follow:
+    post:
+      tags:
+      - Follow
+      summary: ユーザーをフォローする
+      description: 'ユーザーをフォローリストに追加します。
+
+        フォローしているユーザーのフォロワー リストにあなたが表示されます。
+
+        '
+      operationId: followUser
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: username
+        in: path
+        required: true
+        description: フォローするユーザー名
+        schema:
+          type: string
+          example: janedoe
+      responses:
+        '200':
+          description: ユーザーのフォローに成功しました
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+              examples:
+                success:
+                  summary: フォロー成功しました
+                  value:
+                    message: Successfully followed user
+        '400':
+          description: 自分自身をフォローできない、またはすでにフォローしている
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 無許可
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: ユーザーが見つかりません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      tags:
+      - Follow
+      summary: ユーザーのフォローを解除する
+      description: 'フォローリストからユーザーを削除します。
+
+        '
+      operationId: unfollowUser
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: username
+        in: path
+        required: true
+        description: フォローを解除するユーザー名
+        schema:
+          type: string
+          example: janedoe
+      responses:
+        '200':
+          description: ユーザーのフォローが正常に解除されました
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+              examples:
+                success:
+                  summary: フォロー解除に成功しました
+                  value:
+                    message: Successfully unfollowed user
+        '400':
+          description: このユーザーをフォローしていません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 無許可
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: ユーザーが見つかりません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /users/{username}/followers:
+    get:
+      tags:
+      - Follow
+      summary: ユーザーのフォロワーのリストを取得する
+      description: '指定されたユーザーに続くユーザーのページ分割されたリストを取得します。
+
+        '
+      operationId: getUserFollowers
+      parameters:
+      - name: username
+        in: path
+        required: true
+        description: フォロワーを獲得するユーザー名
+        schema:
+          type: string
+          example: johndoe
+      - name: page
+        in: query
+        required: false
+        description: ページネーションのページ番号
+        schema:
+          type: integer
+          default: 1
+          minimum: 1
+      - name: limit
+        in: query
+        required: false
+        description: ページごとの結果の数
+        schema:
+          type: integer
+          default: 20
+          minimum: 1
+          maximum: 100
+      responses:
+        '200':
+          description: フォロワー一覧
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedUsers'
+              examples:
+                followers:
+                  summary: ユーザーのフォロワー
+                  value:
+                    users:
+                    - id: 987e6543-a21b-43c5-b654-321098765432
+                      username: janedoe
+                      display_name: Jane Doe
+                      followers_count: 850
+                    total: 1523
+                    page: 1
+        '400':
+          description: 無効なページネーションパラメータ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: ユーザーが見つかりません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /users/{username}/following:
+    get:
+      tags:
+      - Follow
+      summary: このユーザーがフォローしているユーザーのリストを取得する
+      description: '指定されたユーザーがフォローしているユーザーのページ分割されたリストを取得します。
+
+        '
+      operationId: getUserFollowing
+      parameters:
+      - name: username
+        in: path
+        required: true
+        description: フォローリストを取得するユーザー名
+        schema:
+          type: string
+          example: johndoe
+      - name: page
+        in: query
+        required: false
+        description: ページネーションのページ番号
+        schema:
+          type: integer
+          default: 1
+          minimum: 1
+      - name: limit
+        in: query
+        required: false
+        description: ページごとの結果の数
+        schema:
+          type: integer
+          default: 20
+          minimum: 1
+          maximum: 100
+      responses:
+        '200':
+          description: 以下のリスト
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedUsers'
+              examples:
+                following:
+                  summary: フォローされているユーザー
+                  value:
+                    users:
+                    - id: 987e6543-a21b-43c5-b654-321098765432
+                      username: janedoe
+                      display_name: Jane Doe
+                    total: 342
+                    page: 1
+        '400':
+          description: 無効なページネーションパラメータ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: ユーザーが見つかりません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /posts:
+    get:
+      tags:
+      - Posts
+      summary: 投稿のフィードを取得する
+      description: 'すべてのユーザーから投稿のフィードを取得します。
+
+        タグや作者ごとに絞り込むことができます。
+
+        結果はページ分割され、逆の時系列順に返されます。
+
+        '
+      operationId: listPosts
+      parameters:
+      - name: page
+        in: query
+        required: false
+        description: ページネーションのページ番号
+        schema:
+          type: integer
+          default: 1
+          minimum: 1
+      - name: limit
+        in: query
+        required: false
+        description: ページあたりの投稿数
+        schema:
+          type: integer
+          default: 20
+          minimum: 1
+          maximum: 50
+      - name: tag
+        in: query
+        required: false
+        description: タグでフィルタリングする
+        schema:
+          type: string
+          example: coding
+      - name: author
+        in: query
+        required: false
+        description: 著者のユーザー名でフィルタリングする
+        schema:
+          type: string
+          example: johndoe
+      responses:
+        '200':
+          description: 投稿一覧
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPosts'
+              examples:
+                postFeed:
+                  summary: ポストフィード
+                  value:
+                    posts:
+                    - id: 2a3b4c5d-6e7f-8a9b-0c1d-2e3f4a5b6c7d
+                      author_id: 123e4567-e89b-12d3-a456-426614174000
+                      content: Just launched my new project! 🚀
+                      likes_count: 42
+                      comments_count: 7
+                      shares_count: 3
+                      tags:
+                      - coding
+                      - project
+                      - launch
+                      created_at: '2025-10-22T14:30:00Z'
+                    total: 245
+                    page: 1
+        '400':
+          description: 無効なクエリパラメータ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      tags:
+      - Posts
+      summary: 新しい投稿を作成する
+      description: 'プラットフォーム上に新しい投稿を作成します。
+
+        テキスト コンテンツ、メディア添付ファイル、およびタグをサポートします。
+
+        '
+      operationId: createPost
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        description: 投稿コンテンツとメタデータ
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePostRequest'
+            examples:
+              newPost:
+                summary: 投稿を作成する
+                value:
+                  content: Just launched my new project! Check it out 🚀
+                  tags:
+                  - coding
+                  - project
+                  - launch
+      responses:
+        '201':
+          description: 投稿が作成されました
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+              examples:
+                createdPost:
+                  summary: 作成された投稿
+                  value:
+                    id: 2a3b4c5d-6e7f-8a9b-0c1d-2e3f4a5b6c7d
+                    author_id: 123e4567-e89b-12d3-a456-426614174000
+                    content: Just launched my new project! Check it out 🚀
+                    likes_count: 0
+                    comments_count: 0
+                    shares_count: 0
+                    tags:
+                    - coding
+                    - project
+                    - launch
+                    created_at: '2025-10-22T14:30:00Z'
+        '400':
+          description: 無効な投稿データまたは長すぎるコンテンツ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 無許可
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /posts/{postId}:
+    get:
+      tags:
+      - Posts
+      summary: IDで特定の投稿を取得する
+      description: '特定の投稿に関する詳細情報を取得します。
+
+        著者情報、エンゲージメント指標、タグが含まれます。
+
+        '
+      operationId: getPostById
+      parameters:
+      - name: postId
+        in: path
+        required: true
+        description: 投稿識別子
+        schema:
+          type: string
+          format: uuid
+          example: 2a3b4c5d-6e7f-8a9b-0c1d-2e3f4a5b6c7d
+      responses:
+        '200':
+          description: 投稿の詳細
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+              examples:
+                postDetail:
+                  summary: 詳細を記載して投稿する
+                  value:
+                    id: 2a3b4c5d-6e7f-8a9b-0c1d-2e3f4a5b6c7d
+                    author_id: 123e4567-e89b-12d3-a456-426614174000
+                    content: Just launched my new project! 🚀
+                    likes_count: 42
+                    comments_count: 7
+                    tags:
+                    - coding
+                    - project
+                    created_at: '2025-10-22T14:30:00Z'
+        '400':
+          description: 投稿IDの形式が無効です
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 投稿が見つかりません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      tags:
+      - Posts
+      summary: 自分の投稿を更新する
+      description: '自分の投稿のコンテンツまたはタグを更新します。
+
+        投稿の作成者のみが投稿を更新できます。
+
+        '
+      operationId: updatePost
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: postId
+        in: path
+        required: true
+        description: 投稿識別子
+        schema:
+          type: string
+          format: uuid
+          example: 2a3b4c5d-6e7f-8a9b-0c1d-2e3f4a5b6c7d
+      requestBody:
+        required: true
+        description: 投稿内容を更新しました
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdatePostRequest'
+            examples:
+              updateContent:
+                summary: 投稿を更新
+                value:
+                  content: Updated project announcement with new features! 🚀
+                  tags:
+                  - coding
+                  - project
+                  - update
+      responses:
+        '200':
+          description: 投稿が更新されました
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+              examples:
+                updatedPost:
+                  summary: 投稿を更新しました
+                  value:
+                    id: 2a3b4c5d-6e7f-8a9b-0c1d-2e3f4a5b6c7d
+                    content: Updated project announcement with new features! 🚀
+                    tags:
+                    - coding
+                    - project
+                    - update
+                    updated_at: '2025-10-22T15:00:00Z'
+        '400':
+          description: 無効な投稿データです
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 無許可
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: あなたの投稿ではありません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 投稿が見つかりません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      tags:
+      - Posts
+      summary: 自分の投稿を削除する
+      description: '投稿を完全に削除します。
+
+        この操作は元に戻すことができません。
+
+        '
+      operationId: deletePost
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: postId
+        in: path
+        required: true
+        description: 投稿識別子
+        schema:
+          type: string
+          format: uuid
+          example: 2a3b4c5d-6e7f-8a9b-0c1d-2e3f4a5b6c7d
+      responses:
+        '204':
+          description: 投稿は正常に削除されました
+        '401':
+          description: 無許可
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: あなたの投稿ではありません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 投稿が見つかりません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /posts/{postId}/like:
+    post:
+      tags:
+      - Likes
+      summary: 投稿のように
+      description: '投稿に「いいね！」を追加します。
+
+        投稿の「いいね！」数が増加し、通知がトリガーされる場合があります。
+
+        '
+      operationId: likePost
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: postId
+        in: path
+        required: true
+        description: 投稿識別子
+        schema:
+          type: string
+          format: uuid
+          example: 2a3b4c5d-6e7f-8a9b-0c1d-2e3f4a5b6c7d
+      responses:
+        '200':
+          description: 投稿が「いいね」されました
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+              examples:
+                liked:
+                  summary: 成功したような
+                  value:
+                    message: Post liked successfully
+        '400':
+          description: すでにこの投稿が気に入っています
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 無許可
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 投稿が見つかりません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      tags:
+      - Likes
+      summary: ポストとは違います
+      description: '投稿から「いいね！」を削除します。
+
+        投稿のいいね数を減らします。
+
+        '
+      operationId: unlikePost
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: postId
+        in: path
+        required: true
+        description: 投稿識別子
+        schema:
+          type: string
+          format: uuid
+          example: 2a3b4c5d-6e7f-8a9b-0c1d-2e3f4a5b6c7d
+      responses:
+        '200':
+          description: 気に入らなかった投稿
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+              examples:
+                unliked:
+                  summary: 成功とは異なります
+                  value:
+                    message: Post unliked successfully
+        '400':
+          description: 投稿は「いいね」されませんでした
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 無許可
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Post not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /posts/{postId}/comments:
+    get:
+      tags:
+      - Comments
+      summary: 投稿のコメントを取得する
+      description: '特定の投稿に対するすべてのコメントを取得します。
+
+        ページネーションをサポートし、ネストされた返信が含まれます。
+
+        '
+      operationId: getPostComments
+      parameters:
+      - name: postId
+        in: path
+        required: true
+        description: 投稿識別子
+        schema:
+          type: string
+          format: uuid
+          example: 2a3b4c5d-6e7f-8a9b-0c1d-2e3f4a5b6c7d
+      - name: page
+        in: query
+        required: false
+        description: ページネーションのページ番号
+        schema:
+          type: integer
+          default: 1
+          minimum: 1
+      - name: limit
+        in: query
+        required: false
+        description: ページごとのコメント数
+        schema:
+          type: integer
+          default: 20
+          minimum: 1
+          maximum: 100
+      responses:
+        '200':
+          description: コメント一覧
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedComments'
+              examples:
+                commentList:
+                  summary: コメントを投稿する
+                  value:
+                    comments:
+                    - id: 3b4c5d6e-7f8a-9b0c-1d2e-3f4a5b6c7d8e
+                      post_id: 2a3b4c5d-6e7f-8a9b-0c1d-2e3f4a5b6c7d
+                      content: Congratulations! Looks amazing!
+                      likes_count: 5
+                      created_at: '2025-10-22T15:00:00Z'
+                    total: 7
+        '400':
+          description: 無効なページネーションパラメータ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 投稿が見つかりません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      tags:
+      - Comments
+      summary: 投稿にコメントを追加する
+      description: '投稿に新しいコメントを作成します。
+
+        parent_comment_id を介してネストされた返信をサポートします。
+
+        '
+      operationId: createComment
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: postId
+        in: path
+        required: true
+        description: 投稿識別子
+        schema:
+          type: string
+          format: uuid
+          example: 2a3b4c5d-6e7f-8a9b-0c1d-2e3f4a5b6c7d
+      requestBody:
+        required: true
+        description: コメント内容
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCommentRequest'
+            examples:
+              newComment:
+                summary: コメントを追加
+                value:
+                  content: Great work on this project!
+      responses:
+        '201':
+          description: コメントが作成されました
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+              examples:
+                createdComment:
+                  summary: 作成されたコメント
+                  value:
+                    id: 3b4c5d6e-7f8a-9b0c-1d2e-3f4a5b6c7d8e
+                    post_id: 2a3b4c5d-6e7f-8a9b-0c1d-2e3f4a5b6c7d
+                    content: Great work on this project!
+                    likes_count: 0
+                    created_at: '2025-10-22T15:00:00Z'
+        '400':
+          description: 無効なコメント データまたは長すぎるコメント内容
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 無許可
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 投稿が見つかりません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /comments/{commentId}:
+    delete:
+      tags:
+      - Comments
+      summary: 自分のコメントを削除する
+      description: 'コメントを完全に削除します。
+
+        コメントを削除できるのはコメント作成者だけです。
+
+        '
+      operationId: deleteComment
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: commentId
+        in: path
+        required: true
+        description: コメント識別子
+        schema:
+          type: string
+          format: uuid
+          example: 3b4c5d6e-7f8a-9b0c-1d2e-3f4a5b6c7d8e
+      responses:
+        '204':
+          description: コメントは正常に削除されました
+        '401':
+          description: 無許可
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: あなたのコメントではありません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: コメントが見つかりません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /messages:
+    get:
+      tags:
+      - Messages
+      summary: メッセージでの会話を取得する
+      description: 'メッセージ会話のリストを取得します。
+
+        各会話の最後のメッセージと未読数を表示します。
+
+        '
+      operationId: listConversations
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: page
+        in: query
+        required: false
+        description: ページネーションのページ番号
+        schema:
+          type: integer
+          default: 1
+          minimum: 1
+      - name: limit
+        in: query
+        required: false
+        description: ページごとの会話数
+        schema:
+          type: integer
+          default: 20
+          minimum: 1
+          maximum: 100
+      responses:
+        '200':
+          description: 会話のリスト
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Conversation'
+              examples:
+                conversations:
+                  summary: メッセージでの会話
+                  value:
+                  - user:
+                      id: 987e6543-a21b-43c5-b654-321098765432
+                      username: janedoe
+                      display_name: Jane Doe
+                    last_message:
+                      content: Hey, loved your recent post!
+                      created_at: '2025-10-22T16:00:00Z'
+                    unread_count: 3
+        '400':
+          description: 無効なページネーションパラメータ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 無許可
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      tags:
+      - Messages
+      summary: ダイレクトメッセージを送信する
+      description: '別のユーザーにダイレクト メッセージを送信します。
+
+        会話が存在しない場合は、新しい会話を作成します。
+
+        '
+      operationId: sendMessage
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        description: メッセージの詳細
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendMessageRequest'
+            examples:
+              newMessage:
+                summary: メッセージを送信する
+                value:
+                  recipient_id: 987e6543-a21b-43c5-b654-321098765432
+                  content: Hey, loved your recent post!
+      responses:
+        '201':
+          description: メッセージが送信されました
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+              examples:
+                sentMessage:
+                  summary: メッセージが送信されました
+                  value:
+                    id: 4c5d6e7f-8a9b-0c1d-2e3f-4a5b6c7d8e9f
+                    sender_id: 123e4567-e89b-12d3-a456-426614174000
+                    recipient_id: 987e6543-a21b-43c5-b654-321098765432
+                    content: Hey, loved your recent post!
+                    read: false
+                    created_at: '2025-10-22T16:00:00Z'
+        '400':
+          description: 無効なメッセージ データまたは長すぎるメッセージ内容
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 無許可
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 受信者が見つかりません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /messages/{userId}:
+    get:
+      tags:
+      - Messages
+      summary: 特定のユーザーのメッセージ スレッドを取得する
+      description: '特定のユーザーとの完全なメッセージ履歴を取得します。
+
+        メッセージはページネーション付きで時系列順に返されます。
+
+        '
+      operationId: getMessageThread
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        description: User identifier
+        schema:
+          type: string
+          format: uuid
+          example: 987e6543-a21b-43c5-b654-321098765432
+      - name: page
+        in: query
+        required: false
+        description: ページネーションのページ番号
+        schema:
+          type: integer
+          default: 1
+          minimum: 1
+      - name: limit
+        in: query
+        required: false
+        description: ページあたりのメッセージ数
+        schema:
+          type: integer
+          default: 50
+          minimum: 1
+          maximum: 100
+      responses:
+        '200':
+          description: メッセージスレッド
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMessages'
+              examples:
+                messageThread:
+                  summary: メッセージ履歴
+                  value:
+                    messages:
+                    - id: 4c5d6e7f-8a9b-0c1d-2e3f-4a5b6c7d8e9f
+                      sender_id: 123e4567-e89b-12d3-a456-426614174000
+                      recipient_id: 987e6543-a21b-43c5-b654-321098765432
+                      content: Hey, loved your recent post!
+                      read: true
+                      created_at: '2025-10-22T16:00:00Z'
+                    total: 45
+        '400':
+          description: 無効なページネーションパラメータ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 無許可
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: ユーザーが見つかりません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /notifications:
+    get:
+      tags:
+      - Notifications
+      summary: 通知を受け取る
+      description: '認証されたユーザーの通知を取得します。
+
+        「いいね！」、コメント、フォロー、メンション、メッセージが含まれます。
+
+        未読の通知のみを表示するようにフィルタリングできます。
+
+        '
+      operationId: listNotifications
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: page
+        in: query
+        required: false
+        description: ページネーションのページ番号
+        schema:
+          type: integer
+          default: 1
+          minimum: 1
+      - name: limit
+        in: query
+        required: false
+        description: ページごとの通知の数
+        schema:
+          type: integer
+          default: 20
+          minimum: 1
+          maximum: 100
+      - name: unread_only
+        in: query
+        required: false
+        description: 未読の通知のみを表示する
+        schema:
+          type: boolean
+          default: false
+      responses:
+        '200':
+          description: お知らせ一覧
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedNotifications'
+              examples:
+                notifications:
+                  summary: ユーザーへの通知
+                  value:
+                    notifications:
+                    - id: 5d6e7f8a-9b0c-1d2e-3f4a-5b6c7d8e9f0a
+                      type: like
+                      content: johndoe liked your post
+                      read: false
+                      created_at: '2025-10-22T17:00:00Z'
+                    total: 120
+                    unread_count: 15
+        '400':
+          description: 無効なページネーションパラメータ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 無許可
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /notifications/{notificationId}/read:
+    put:
+      tags:
+      - Notifications
+      summary: 通知を既読としてマークする
+      description: '特定の通知を既読としてマークします。
+
+        未読の通知数を減らします。
+
+        '
+      operationId: markNotificationRead
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: notificationId
+        in: path
+        required: true
+        description: 通知識別子
+        schema:
+          type: string
+          format: uuid
+          example: 5d6e7f8a-9b0c-1d2e-3f4a-5b6c7d8e9f0a
+      responses:
+        '200':
+          description: 既読としてマークされた通知
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+              examples:
+                marked:
+                  summary: 既読としてマークされました
+                  value:
+                    message: Notification marked as read
+        '401':
+          description: 無許可
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: あなたの通知ではありません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 通知が見つかりません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /notifications/read-all:
+    put:
+      tags:
+      - Notifications
+      summary: すべての通知を既読としてマークする
+      description: '認証されたユーザーのすべての未読通知を既読としてマークします。
+
+        未読通知数をゼロにリセットします。
+
+        '
+      operationId: markAllNotificationsRead
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: 既読としてマークされたすべての通知
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+              examples:
+                allMarked:
+                  summary: すべて既読としてマークされています
+                  value:
+                    message: All notifications marked as read
+        '401':
+          description: 無許可
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /search:
+    get:
+      tags:
+      - Search
+      summary: ユーザーと投稿を検索する
+      description: 'クエリ文字列に基づいてユーザーと投稿を検索します。
+
+        結果をタイプ (ユーザー、投稿、またはすべて) でフィルターできます。
+
+        結果は関連性によってランク付けされ、ページ分けされます。
+
+        '
+      operationId: search
+      parameters:
+      - name: q
+        in: query
+        required: true
+        description: 検索クエリ
+        schema:
+          type: string
+          example: coding projects
+      - name: type
+        in: query
+        required: false
+        description: 返される結果のタイプ
+        schema:
+          type: string
+          enum:
+          - users
+          - posts
+          - all
+          default: all
+      - name: page
+        in: query
+        required: false
+        description: ページネーションのページ番号
+        schema:
+          type: integer
+          default: 1
+          minimum: 1
+      - name: limit
+        in: query
+        required: false
+        description: ページごとの結果の数
+        schema:
+          type: integer
+          default: 20
+          minimum: 1
+          maximum: 100
+      responses:
+        '200':
+          description: 検索結果
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchResults'
+              examples:
+                searchResults:
+                  summary: 検索結果
+                  value:
+                    users:
+                    - id: 123e4567-e89b-12d3-a456-426614174000
+                      username: johndoe
+                      display_name: John Doe
+                    posts:
+                    - id: 2a3b4c5d-6e7f-8a9b-0c1d-2e3f4a5b6c7d
+                      content: Just launched my new project! 🚀
+                      tags:
+                      - coding
+                      - project
+                    total: 75
+        '400':
+          description: 無効な検索クエリまたはパラメータ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                emptyQuery:
+                  summary: 空の検索クエリ
+                  value:
+                    error: validation_error
+                    message: Search query cannot be empty
+        '500':
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
