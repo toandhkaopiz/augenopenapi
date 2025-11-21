@@ -1,5 +1,16 @@
 #!/bin/bash
 
+# Load nvm if available
+if [ -s "$HOME/.nvm/nvm.sh" ]; then
+    source "$HOME/.nvm/nvm.sh"
+    # Use Node version from .nvmrc if it exists
+    if [ -f .nvmrc ]; then
+        nvm use
+    else
+        nvm use 22
+    fi
+fi
+
 echo "🔧 Restarting dev server with clean cache..."
 echo ""
 

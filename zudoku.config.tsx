@@ -30,8 +30,18 @@ const config: ZudokuConfig = {
         },
         {
             type: "link",
-            to: "/api",
-            label: "API Reference",
+            to: "/api/food-delivery",
+            label: "Food Delivery",
+        },
+        {
+            type: "link",
+            to: "/api/social-media",
+            label: "Social Media",
+        },
+        {
+            type: "link",
+            to: "/api/storefront",
+            label: "Storefront",
         },
         {
             type: "custom-page",
@@ -57,11 +67,24 @@ const config: ZudokuConfig = {
     apis: [
         {
             type: "file",
-            input: [
-                "./apis/file.en.yaml",
-                "./apis/file.jp.yaml",
-            ],
-            path: "/api",
+            input: "./apis/food-delivery.en.yaml",
+            path: "/api/food-delivery",
+            options: {
+                showVersionSelect: "if-available", // Control version selector visibility
+            },
+        },
+        {
+            type: "file",
+            input: "./apis/social-media.en.yaml",
+            path: "/api/social-media",
+            options: {
+                showVersionSelect: "if-available", // Control version selector visibility
+            },
+        },
+        {
+            type: "file",
+            input: "./apis/storefront.en.yaml",
+            path: "/api/storefront",
             options: {
                 showVersionSelect: "if-available", // Control version selector visibility
             },

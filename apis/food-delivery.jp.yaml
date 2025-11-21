@@ -8,46 +8,7 @@ info:
 
     配送追跡、レビュー、ロイヤルティ プログラム。
 
-    顧客とレストラン パートナー向けの JWT ベースの認証。
-
-
-    ## Changelog
-
-
-    ### Version 1.3.0 (2025-10-22)
-
-    - Full OpenAPI 3.0 compliance with operationIds and comprehensive tags
-
-    - Added detailed examples for all request and response schemas
-
-    - Extracted inline schemas to reusable components
-
-    - Enhanced parameter descriptions and validation rules
-
-    - Added ApiKeyAuth for partner integrations
-
-    - Improved error response schemas
-
-
-    ### Version 1.2.0 (2025-07-10)
-
-    - Added loyalty program endpoints
-
-    - Enhanced order tracking with real-time updates
-
-
-    ### Version 1.1.0 (2025-04-20)
-
-    - Added coupon validation system
-
-    - Implemented favorites feature
-
-
-    ### Version 1.0.0 (2025-01-01)
-
-    - Initial release with core delivery features
-
-    '
+    顧客とレストラン パートナー向けの JWT ベースの認証。'
   contact:
     name: Food Delivery API Support
     email: api-support@fooddelivery-demo.com
@@ -220,7 +181,7 @@ components:
           type: number
           format: float
           example: 12.99
-          description: 商品価格 (USD)
+          description: 商品価格（米ドル）
         category:
           type: string
           example: Pizza
@@ -351,7 +312,7 @@ components:
           - paypal
           - cash
           example: credit_card
-          description: 使用した支払い方法
+          description: 使用された支払い方法
         status:
           type: string
           enum:
@@ -462,7 +423,7 @@ components:
         apartment:
           type: string
           example: Apt 4B
-          description: アパートメント/スイート番号
+          description: アパート/スイート番号
         city:
           type: string
           example: San Francisco
@@ -1019,9 +980,7 @@ paths:
 
         即時認証のために JWT トークンを返します。
 
-        電子メールと電話は一意である必要があります。
-
-        '
+        電子メールと電話は一意である必要があります。'
       operationId: registerCustomer
       requestBody:
         required: true
@@ -1076,9 +1035,7 @@ paths:
       summary: 顧客アカウントにログインする
       description: 'メールアドレスとパスワードで顧客を認証します。
 
-        後続の API 呼び出しで使用する JWT トークンを返します。
-
-        '
+        後続の API 呼び出しで使用する JWT トークンを返します。'
       operationId: loginCustomer
       requestBody:
         required: true
@@ -1127,9 +1084,7 @@ paths:
 
         料理の種類、価格帯、評価などによるフィルタリングをサポートします。
 
-        結果は指定された基準に従って並べ替えられ、ページ分割されます。
-
-        '
+        結果は指定された基準に従って並べ替えられ、ページ分割されます。'
       operationId: searchRestaurants
       parameters:
       - name: latitude
@@ -1269,9 +1224,7 @@ paths:
       summary: レストランの詳しい情報を入手する
       description: '特定のレストランに関する完全な情報を取得します。
 
-        メニューのカテゴリー、営業時間、評価、配達の詳細が含まれます。
-
-        '
+        メニューのカテゴリー、営業時間、評価、配達の詳細が含まれます。'
       operationId: getRestaurantById
       parameters:
       - name: restaurantId
@@ -1326,9 +1279,7 @@ paths:
       summary: レストランのメニューを入手する
       description: 'レストランの完全なメニューを取得します。
 
-        カテゴリや食事制限によるフィルタリングをサポートします。
-
-        '
+        カテゴリや食事制限によるフィルタリングをサポートします。'
       operationId: getRestaurantMenu
       parameters:
       - name: restaurantId
@@ -1406,9 +1357,7 @@ paths:
       summary: メニュー項目の詳細情報を取得する
       description: '特定のメニュー項目に関する完全な詳細を取得します。
 
-        価格、食事情報、アレルゲン、カスタマイズ オプションが含まれます。
-
-        '
+        価格、食事情報、アレルゲン、カスタマイズ オプションが含まれます。'
       operationId: getMenuItemById
       parameters:
       - name: itemId
@@ -1463,9 +1412,7 @@ paths:
 
         ステータスとページネーションによるフィルタリングをサポートします。
 
-        注文は新しい順に返されます。
-
-        '
+        注文は新しい順に返されます。'
       operationId: listOrders
       security:
       - BearerAuth: []
@@ -1547,9 +1494,7 @@ paths:
 
         レストランのステータス、メニュー項目、支払い方法を検証します。
 
-        クーポンコードが提供されている場合は適用されます。
-
-        '
+        クーポンコードが提供されている場合は適用されます。'
       operationId: placeOrder
       security:
       - BearerAuth: []
@@ -1630,9 +1575,7 @@ paths:
       summary: 注文の詳細を取得し、配送状況を追跡する
       description: '特定の注文に関する完全な詳細を取得します。
 
-        現在のステータスと配送追跡情報が含まれます。
-
-        '
+        現在のステータスと配送追跡情報が含まれます。'
       operationId: getOrderById
       security:
       - BearerAuth: []
@@ -1692,9 +1635,7 @@ paths:
       summary: 注文をキャンセルする
       description: '注文がまだ確認されていない場合はキャンセルします。
 
-        注文は特定の期間内にのみキャンセルできます。
-
-        '
+        注文は特定の期間内にのみキャンセルできます。'
       operationId: cancelOrder
       security:
       - BearerAuth: []
@@ -1756,9 +1697,7 @@ paths:
       summary: リアルタイムの注文追跡情報を取得する
       description: 'アクティブな注文のリアルタイムの追跡情報を取得します。
 
-        ドライバーの位置、到着予定時刻、ステータスのタイムラインが含まれます。
-
-        '
+        ドライバーの位置、到着予定時刻、ステータスのタイムラインが含まれます。'
       operationId: trackOrder
       security:
       - BearerAuth: []
@@ -1828,9 +1767,7 @@ paths:
       summary: レストランのレビューを投稿する
       description: '注文完了後にレストランのレビューを作成します。
 
-        顧客は注文したレストランのみをレビューできます。
-
-        '
+        顧客は注文したレストランのみをレビューできます。'
       operationId: createReview
       security:
       - BearerAuth: []
@@ -1897,9 +1834,7 @@ paths:
       summary: レストランのレビューを取得する
       description: '特定のレストランの顧客レビューを取得します。
 
-        評価による並べ替えとフィルタリングをサポートします。
-
-        '
+        評価による並べ替えとフィルタリングをサポートします。'
       operationId: getRestaurantReviews
       parameters:
       - name: restaurantId
@@ -1994,9 +1929,7 @@ paths:
       summary: ユーザーが利用できるクーポンを取得する
       description: '認証されたユーザーが利用できるすべての割引クーポンを取得します。
 
-        レストランごとに絞り込むことができます。
-
-        '
+        レストランごとに絞り込むことができます。'
       operationId: listCoupons
       security:
       - BearerAuth: []
@@ -2048,9 +1981,7 @@ paths:
       summary: クーポンコードを検証する
       description: '注文基準に照らしてクーポン コードを検証します。
 
-        有効な場合は割引額を返します。
-
-        '
+        有効な場合は割引額を返します。'
       operationId: validateCoupon
       security:
       - BearerAuth: []
@@ -2110,9 +2041,7 @@ paths:
       tags:
       - Favorites
       summary: ユーザーのお気に入りのレストランを取得する
-      description: 'ユーザーがお気に入りとしてマークしたレストランのリストを取得します。
-
-        '
+      description: ユーザーがお気に入りとしてマークしたレストランのリストを取得します。
       operationId: listFavorites
       security:
       - BearerAuth: []
@@ -2148,9 +2077,7 @@ paths:
       tags:
       - Favorites
       summary: レストランをお気に入りに追加する
-      description: 'ユーザーのお気に入りリストにレストランを追加します。
-
-        '
+      description: ユーザーのお気に入りリストにレストランを追加します。
       operationId: addFavorite
       security:
       - BearerAuth: []
@@ -2207,9 +2134,7 @@ paths:
       tags:
       - Favorites
       summary: レストランをお気に入りから削除する
-      description: 'ユーザーのお気に入りリストからレストランを削除します。
-
-        '
+      description: ユーザーのお気に入りリストからレストランを削除します。
       operationId: removeFavorite
       security:
       - BearerAuth: []
@@ -2257,9 +2182,7 @@ paths:
       tags:
       - Addresses
       summary: ユーザーが保存した配送先住所を取得する
-      description: '認証されたユーザーの保存されているすべての配送先アドレスを取得します。
-
-        '
+      description: 認証されたユーザーの保存されているすべての配送先アドレスを取得します。
       operationId: listAddresses
       security:
       - BearerAuth: []
@@ -2298,9 +2221,7 @@ paths:
       tags:
       - Addresses
       summary: 新しい配送先住所を追加する
-      description: '認証されたユーザーの新しい配送先アドレスを作成します。
-
-        '
+      description: 認証されたユーザーの新しい配送先アドレスを作成します。
       operationId: createAddress
       security:
       - BearerAuth: []
@@ -2368,9 +2289,7 @@ paths:
       tags:
       - Addresses
       summary: 保存されている配送先住所を更新する
-      description: '既存の配送先住所を更新します。
-
-        '
+      description: 既存の配送先住所を更新します。
       operationId: updateAddress
       security:
       - BearerAuth: []
@@ -2446,9 +2365,7 @@ paths:
       tags:
       - Addresses
       summary: 保存した配送先住所を削除する
-      description: 'ユーザーの保存された住所から配送先住所を削除します。
-
-        '
+      description: ユーザーの保存された住所から配送先住所を削除します。
       operationId: deleteAddress
       security:
       - BearerAuth: []
@@ -2489,9 +2406,7 @@ paths:
       summary: ユーザーが保存した支払い方法を取得する
       description: '認証されたユーザーの保存されたすべての支払い方法を取得します。
 
-        機密性の高いカードの詳細はマスクされます。
-
-        '
+        機密性の高いカードの詳細はマスクされます。'
       operationId: listPaymentMethods
       security:
       - BearerAuth: []
@@ -2533,9 +2448,7 @@ paths:
       summary: 新しい支払い方法を追加する
       description: 'ユーザーのアカウントに新しい支払い方法を追加します。
 
-        カード情報は安全にトークン化されます。
-
-        '
+        カード情報は安全にトークン化されます。'
       operationId: createPaymentMethod
       security:
       - BearerAuth: []
@@ -2608,9 +2521,7 @@ paths:
       summary: ユーザーのロイヤルティ ポイントと特典を獲得する
       description: 'ユーザーのロイヤルティ プログラムのステータスを取得します。
 
-        ポイント残高、ティアレベル、利用可能な報酬が含まれます。
-
-        '
+        ポイント残高、ティアレベル、利用可能な報酬が含まれます。'
       operationId: getLoyaltyStatus
       security:
       - BearerAuth: []

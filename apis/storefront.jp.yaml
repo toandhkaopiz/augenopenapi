@@ -2,41 +2,7 @@ openapi: 3.0.3
 info:
   title: E-commerce API
   version: 1.2.0
-  description: 'これはストアフロント用の e-commerce API 仕様です。
-
-    これには、認証、製品の閲覧、カート、チェックアウトの操作が含まれます。
-
-    認証はトークンベースです。この API を自由に探索、テスト、モックしてください。
-
-
-    ## Changelog
-
-
-    ### Version 1.2.0 (2025-10-22)
-
-    - Enhanced OpenAPI compliance with operationIds and tags
-
-    - Added comprehensive examples for all responses
-
-    - Extracted inline schemas to reusable components
-
-    - Added ApiKeyAuth security scheme
-
-    - Improved parameter descriptions
-
-
-    ### Version 1.1.0 (2025-08-15)
-
-    - Added product filtering capabilities
-
-    - Enhanced cart management
-
-
-    ### Version 1.0.0 (2025-01-01)
-
-    - Initial release with core e-commerce features
-
-    '
+  description: "これはストアフロント用の e-commerce API 仕様です。 \nこれには、認証、製品の閲覧、カート、チェックアウトの操作が含まれます。\n認証はトークンベースです。この API を自由に探索、テスト、モックしてください。"
   contact:
     name: API Support
     email: api-support@demo-ecommerce.com
@@ -263,7 +229,7 @@ components:
           format: password
           minLength: 8
           example: SecureP@ssw0rd
-          description: ユーザーパスワード（8文字以上）
+          description: ユーザーパスワード (8 文字以上)
         name:
           type: string
           example: John Doe
@@ -362,13 +328,7 @@ paths:
       tags:
       - Authentication
       summary: 新しいユーザーアカウントを作成する
-      description: '新しいユーザーアカウントをシステムに登録します。
-
-        登録が成功すると、JWT トークンを返します。
-
-        電子メールは一意であり、パスワードはセキュリティ要件を満たしている必要があります。
-
-        '
+      description: "新しいユーザーアカウントをシステムに登録します。 \n登録が成功すると、JWT トークンを返します。\n電子メールは一意であり、パスワードはセキュリティ要件を満たしている必要があります。"
       operationId: registerUser
       requestBody:
         required: true
@@ -433,9 +393,7 @@ paths:
       summary: ログインしてアクセストークンを取得する
       description: '電子メールとパスワードでユーザーを認証します。
 
-        後続の認証されたリクエストに含める必要がある JWT トークンを返します。
-
-        '
+        後続の認証されたリクエストに含める必要がある JWT トークンを返します。'
       operationId: loginUser
       requestBody:
         required: true
@@ -491,9 +449,7 @@ paths:
 
         カテゴリ、価格帯、検索条件によるフィルタリングをサポートします。
 
-        最適なパフォーマンスを得るために、結果はページ分割されます。
-
-        '
+        最適なパフォーマンスを得るために、結果はページ分割されます。'
       operationId: listProducts
       parameters:
       - name: category
@@ -612,9 +568,7 @@ paths:
       summary: IDで製品の詳細を取得する
       description: '特定の製品に関する詳細情報を取得します。
 
-        すべての製品の属性、価格、入手可能性が含まれます。
-
-        '
+        すべての製品の属性、価格、入手可能性が含まれます。'
       operationId: getProductById
       parameters:
       - name: id
@@ -676,9 +630,7 @@ paths:
       summary: 現在のユーザーのカートを取得する
       description: '認証されたユーザーのショッピングカート内のすべてのアイテムを取得します。
 
-        Bearer トークンによる認証が必要です。
-
-        '
+        Bearer トークンによる認証が必要です。'
       operationId: getCart
       security:
       - BearerAuth: []
@@ -739,9 +691,7 @@ paths:
 
         すでにカート内に商品が存在する場合、数量が更新されます。
 
-        製品の在庫状況と在庫レベルを検証します。
-
-        '
+        製品の在庫状況と在庫レベルを検証します。'
       operationId: addCartItem
       security:
       - BearerAuth: []
@@ -819,9 +769,7 @@ paths:
 
         配送先住所、支払い方法、製品の在庫状況を確認します。
 
-        注文が成功するとカートをクリアします。
-
-        '
+        注文が成功するとカートをクリアします。'
       operationId: checkoutOrder
       security:
       - BearerAuth: []
@@ -912,9 +860,7 @@ paths:
 
         逆の時系列順 (新しい順) で順序を返します。
 
-        大規模な注文履歴のページネーションをサポートします。
-
-        '
+        大規模な注文履歴のページネーションをサポートします。'
       operationId: listOrders
       security:
       - BearerAuth: []
@@ -1003,9 +949,7 @@ paths:
 
         ユーザーは自分の注文のみにアクセスできます。
 
-        完全な注文情報、商品、配送の詳細が含まれます。
-
-        '
+        完全な注文情報、商品、配送の詳細が含まれます。'
       operationId: getOrderById
       security:
       - BearerAuth: []
@@ -1086,9 +1030,7 @@ paths:
       summary: 保存したアドレスを取得する
       description: '認証されたユーザーが保存したすべての配送先住所を取得します。
 
-        アドレスは注文のチェックアウトに使用できます。
-
-        '
+        アドレスは注文のチェックアウトに使用できます。'
       operationId: listAddresses
       security:
       - BearerAuth: []
@@ -1136,9 +1078,7 @@ paths:
       summary: 新しいアドレスを追加する
       description: '認証されたユーザーの新しい配送先住所を作成します。
 
-        保存する前にアドレスが検証されます。
-
-        '
+        保存する前にアドレスが検証されます。'
       operationId: createAddress
       security:
       - BearerAuth: []
