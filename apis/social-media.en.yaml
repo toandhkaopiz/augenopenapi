@@ -15,7 +15,7 @@ info:
     url: https://opensource.org/licenses/MIT
 
 servers:
-  - url: http://localhost:4011
+  - url: http://localhost:4013
     description: Prism Mock Server (Local Testing)
   - url: https://api.social-demo.com/v1
     description: Production environment
@@ -590,6 +590,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                serverError:
+                  summary: Internal server error
+                  value:
+                    error: internal_server_error
+                    message: An unexpected error occurred on the server
 
   /auth/login:
     post:
@@ -647,6 +653,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                serverError:
+                  summary: Internal server error
+                  value:
+                    error: internal_server_error
+                    message: An unexpected error occurred on the server
 
   /users/{username}:
     get:
@@ -691,12 +703,24 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                notFound:
+                  summary: User not found
+                  value:
+                    error: not_found
+                    message: User with the specified username does not exist
         '500':
           description: Internal server error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                serverError:
+                  summary: Internal server error
+                  value:
+                    error: internal_server_error
+                    message: An unexpected error occurred on the server
 
   /users/{username}/follow:
     post:
@@ -735,24 +759,48 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                cannotFollowSelf:
+                  summary: Cannot follow yourself
+                  value:
+                    error: cannot_follow_self
+                    message: You cannot follow yourself
         '401':
           description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                unauthorized:
+                  summary: Authentication required
+                  value:
+                    error: unauthorized
+                    message: Authentication token is required
         '404':
           description: User not found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                notFound:
+                  summary: User not found
+                  value:
+                    error: not_found
+                    message: User with the specified username does not exist
         '500':
           description: Internal server error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                serverError:
+                  summary: Internal server error
+                  value:
+                    error: internal_server_error
+                    message: An unexpected error occurred on the server
 
     delete:
       tags:
@@ -789,24 +837,48 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                notFollowing:
+                  summary: Not following
+                  value:
+                    error: not_following
+                    message: You are not following this user
         '401':
           description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                unauthorized:
+                  summary: Authentication required
+                  value:
+                    error: unauthorized
+                    message: Authentication token is required
         '404':
           description: User not found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                notFound:
+                  summary: User not found
+                  value:
+                    error: not_found
+                    message: User with the specified username does not exist
         '500':
           description: Internal server error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                serverError:
+                  summary: Internal server error
+                  value:
+                    error: internal_server_error
+                    message: An unexpected error occurred on the server
 
   /users/{username}/followers:
     get:
@@ -865,18 +937,36 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                invalidPagination:
+                  summary: Invalid pagination
+                  value:
+                    error: validation_error
+                    message: Invalid pagination parameters provided
         '404':
           description: User not found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                notFound:
+                  summary: User not found
+                  value:
+                    error: not_found
+                    message: User with the specified username does not exist
         '500':
           description: Internal server error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                serverError:
+                  summary: Internal server error
+                  value:
+                    error: internal_server_error
+                    message: An unexpected error occurred on the server
 
   /users/{username}/following:
     get:
@@ -934,18 +1024,36 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                invalidPagination:
+                  summary: Invalid pagination
+                  value:
+                    error: validation_error
+                    message: Invalid pagination parameters provided
         '404':
           description: User not found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                notFound:
+                  summary: User not found
+                  value:
+                    error: not_found
+                    message: User with the specified username does not exist
         '500':
           description: Internal server error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                serverError:
+                  summary: Internal server error
+                  value:
+                    error: internal_server_error
+                    message: An unexpected error occurred on the server
 
   /posts:
     get:
@@ -1017,12 +1125,24 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                invalidQueryParams:
+                  summary: Invalid query parameters
+                  value:
+                    error: validation_error
+                    message: Invalid query parameters provided
         '500':
           description: Internal server error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                serverError:
+                  summary: Internal server error
+                  value:
+                    error: internal_server_error
+                    message: An unexpected error occurred on the server
 
     post:
       tags:
@@ -1072,18 +1192,36 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                contentTooLong:
+                  summary: Content too long
+                  value:
+                    error: validation_error
+                    message: Post content exceeds maximum length of 5000 characters
         '401':
           description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                unauthorized:
+                  summary: Authentication required
+                  value:
+                    error: unauthorized
+                    message: Authentication token is required
         '500':
           description: Internal server error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                serverError:
+                  summary: Internal server error
+                  value:
+                    error: internal_server_error
+                    message: An unexpected error occurred on the server
 
   /posts/{postId}:
     get:
@@ -1127,18 +1265,36 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                invalidPostId:
+                  summary: Invalid post ID
+                  value:
+                    error: validation_error
+                    message: Post ID must be a valid UUID format
         '404':
           description: Post not found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                notFound:
+                  summary: Post not found
+                  value:
+                    error: not_found
+                    message: Post with the specified ID does not exist
         '500':
           description: Internal server error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                serverError:
+                  summary: Internal server error
+                  value:
+                    error: internal_server_error
+                    message: An unexpected error occurred on the server
 
     put:
       tags:
@@ -1193,30 +1349,60 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                invalidPostData:
+                  summary: Invalid post data
+                  value:
+                    error: validation_error
+                    message: Invalid post data provided
         '401':
           description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                unauthorized:
+                  summary: Authentication required
+                  value:
+                    error: unauthorized
+                    message: Authentication token is required
         '403':
           description: Not your post
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                forbidden:
+                  summary: Access denied
+                  value:
+                    error: forbidden
+                    message: You do not have permission to access this resource
         '404':
           description: Post not found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                notFound:
+                  summary: Post not found
+                  value:
+                    error: not_found
+                    message: Post with the specified ID does not exist
         '500':
           description: Internal server error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                serverError:
+                  summary: Internal server error
+                  value:
+                    error: internal_server_error
+                    message: An unexpected error occurred on the server
 
     delete:
       tags:
@@ -1246,24 +1432,48 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                unauthorized:
+                  summary: Authentication required
+                  value:
+                    error: unauthorized
+                    message: Authentication token is required
         '403':
           description: Not your post
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                forbidden:
+                  summary: Access denied
+                  value:
+                    error: forbidden
+                    message: You do not have permission to access this resource
         '404':
           description: Post not found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                notFound:
+                  summary: Post not found
+                  value:
+                    error: not_found
+                    message: Post with the specified ID does not exist
         '500':
           description: Internal server error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                serverError:
+                  summary: Internal server error
+                  value:
+                    error: internal_server_error
+                    message: An unexpected error occurred on the server
 
   /posts/{postId}/like:
     post:
@@ -1303,24 +1513,48 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                alreadyLiked:
+                  summary: Already liked
+                  value:
+                    error: already_liked
+                    message: You have already liked this post
         '401':
           description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                unauthorized:
+                  summary: Authentication required
+                  value:
+                    error: unauthorized
+                    message: Authentication token is required
         '404':
           description: Post not found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                notFound:
+                  summary: Post not found
+                  value:
+                    error: not_found
+                    message: Post with the specified ID does not exist
         '500':
           description: Internal server error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                serverError:
+                  summary: Internal server error
+                  value:
+                    error: internal_server_error
+                    message: An unexpected error occurred on the server
 
     delete:
       tags:
@@ -1359,24 +1593,48 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                notLiked:
+                  summary: Not liked
+                  value:
+                    error: not_liked
+                    message: You have not liked this post
         '401':
           description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                unauthorized:
+                  summary: Authentication required
+                  value:
+                    error: unauthorized
+                    message: Authentication token is required
         '404':
           description: Post not found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                notFound:
+                  summary: Post not found
+                  value:
+                    error: not_found
+                    message: Post with the specified ID does not exist
         '500':
           description: Internal server error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                serverError:
+                  summary: Internal server error
+                  value:
+                    error: internal_server_error
+                    message: An unexpected error occurred on the server
 
   /posts/{postId}/comments:
     get:
@@ -1437,18 +1695,36 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                invalidPagination:
+                  summary: Invalid pagination
+                  value:
+                    error: validation_error
+                    message: Invalid pagination parameters provided
         '404':
           description: Post not found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                notFound:
+                  summary: Post not found
+                  value:
+                    error: not_found
+                    message: Post with the specified ID does not exist
         '500':
           description: Internal server error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                serverError:
+                  summary: Internal server error
+                  value:
+                    error: internal_server_error
+                    message: An unexpected error occurred on the server
 
     post:
       tags:
@@ -1503,24 +1779,48 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                contentTooLong:
+                  summary: Content too long
+                  value:
+                    error: validation_error
+                    message: Comment content exceeds maximum length of 2000 characters
         '401':
           description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                unauthorized:
+                  summary: Authentication required
+                  value:
+                    error: unauthorized
+                    message: Authentication token is required
         '404':
           description: Post not found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                notFound:
+                  summary: Post not found
+                  value:
+                    error: not_found
+                    message: Post with the specified ID does not exist
         '500':
           description: Internal server error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                serverError:
+                  summary: Internal server error
+                  value:
+                    error: internal_server_error
+                    message: An unexpected error occurred on the server
 
   /comments/{commentId}:
     delete:
@@ -1551,6 +1851,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                unauthorized:
+                  summary: Authentication required
+                  value:
+                    error: unauthorized
+                    message: Authentication token is required
         '403':
           description: Not your comment
           content:
@@ -1563,12 +1869,24 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                notFound:
+                  summary: Comment not found
+                  value:
+                    error: not_found
+                    message: Comment with the specified ID does not exist
         '500':
           description: Internal server error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                serverError:
+                  summary: Internal server error
+                  value:
+                    error: internal_server_error
+                    message: An unexpected error occurred on the server
 
   /messages:
     get:
@@ -1632,12 +1950,24 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                unauthorized:
+                  summary: Authentication required
+                  value:
+                    error: unauthorized
+                    message: Authentication token is required
         '500':
           description: Internal server error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                serverError:
+                  summary: Internal server error
+                  value:
+                    error: internal_server_error
+                    message: An unexpected error occurred on the server
 
     post:
       tags:
@@ -1685,24 +2015,48 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                contentTooLong:
+                  summary: Content too long
+                  value:
+                    error: validation_error
+                    message: Message content exceeds maximum length
         '401':
           description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                unauthorized:
+                  summary: Authentication required
+                  value:
+                    error: unauthorized
+                    message: Authentication token is required
         '404':
           description: Recipient not found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                notFound:
+                  summary: Recipient not found
+                  value:
+                    error: not_found
+                    message: Recipient with the specified ID does not exist
         '500':
           description: Internal server error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                serverError:
+                  summary: Internal server error
+                  value:
+                    error: internal_server_error
+                    message: An unexpected error occurred on the server
 
   /messages/{userId}:
     get:
@@ -1772,18 +2126,36 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                unauthorized:
+                  summary: Authentication required
+                  value:
+                    error: unauthorized
+                    message: Authentication token is required
         '404':
           description: User not found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                notFound:
+                  summary: User not found
+                  value:
+                    error: not_found
+                    message: User with the specified username does not exist
         '500':
           description: Internal server error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                serverError:
+                  summary: Internal server error
+                  value:
+                    error: internal_server_error
+                    message: An unexpected error occurred on the server
 
   /notifications:
     get:
@@ -1853,12 +2225,24 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                unauthorized:
+                  summary: Authentication required
+                  value:
+                    error: unauthorized
+                    message: Authentication token is required
         '500':
           description: Internal server error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                serverError:
+                  summary: Internal server error
+                  value:
+                    error: internal_server_error
+                    message: An unexpected error occurred on the server
 
   /notifications/{notificationId}/read:
     put:
@@ -1898,6 +2282,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                unauthorized:
+                  summary: Authentication required
+                  value:
+                    error: unauthorized
+                    message: Authentication token is required
         '403':
           description: Not your notification
           content:
@@ -1910,12 +2300,24 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                notFound:
+                  summary: Notification not found
+                  value:
+                    error: not_found
+                    message: Notification with the specified ID does not exist
         '500':
           description: Internal server error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                serverError:
+                  summary: Internal server error
+                  value:
+                    error: internal_server_error
+                    message: An unexpected error occurred on the server
 
   /notifications/read-all:
     put:
@@ -1946,12 +2348,24 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                unauthorized:
+                  summary: Authentication required
+                  value:
+                    error: unauthorized
+                    message: Authentication token is required
         '500':
           description: Internal server error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                serverError:
+                  summary: Internal server error
+                  value:
+                    error: internal_server_error
+                    message: An unexpected error occurred on the server
 
   /search:
     get:
@@ -2034,3 +2448,9 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                serverError:
+                  summary: Internal server error
+                  value:
+                    error: internal_server_error
+                    message: An unexpected error occurred on the server

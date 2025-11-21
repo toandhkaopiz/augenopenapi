@@ -16,7 +16,7 @@ info:
     name: Apache 2.0
     url: https://www.apache.org/licenses/LICENSE-2.0.html
 servers:
-- url: http://localhost:4012
+- url: http://localhost:4011
   description: Prism Mock サーバー (ローカル テスト)
 - url: https://api.fooddelivery-demo.com/v1
   description: 生産環境

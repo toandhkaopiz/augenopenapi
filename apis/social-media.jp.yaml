@@ -14,7 +14,7 @@ info:
     name: MIT
     url: https://opensource.org/licenses/MIT
 servers:
-- url: http://localhost:4011
+- url: http://localhost:4013
   description: Prism Mock サーバー (ローカル テスト)
 - url: https://api.social-demo.com/v1
   description: 生産環境

@@ -15,7 +15,7 @@ info:
     url: https://opensource.org/licenses/MIT
 
 servers:
-  - url: http://localhost:4010
+  - url: http://localhost:4012
     description: Prism Mock Server (Local Testing)
   - url: https://api.demo-ecommerce.com/v1
     description: Production environment
@@ -372,6 +372,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                serverError:
+                  summary: Internal server error
+                  value:
+                    error: internal_server_error
+                    message: An unexpected error occurred on the server
 
   /auth/login:
     post:
@@ -427,6 +433,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                serverError:
+                  summary: Internal server error
+                  value:
+                    error: internal_server_error
+                    message: An unexpected error occurred on the server
 
   /products:
     get:
@@ -542,12 +554,27 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                invalidParams:
+                  summary: Invalid query parameters
+                  value:
+                    error: validation_error
+                    message: Invalid query parameters provided
+                    details:
+                      - field: min_price
+                        issue: min_price must be less than max_price
         '500':
           description: Internal server error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                serverError:
+                  summary: Internal server error
+                  value:
+                    error: internal_server_error
+                    message: An unexpected error occurred on the server
 
   /products/{id}:
     get:
@@ -593,6 +620,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                invalidId:
+                  summary: Invalid product ID format
+                  value:
+                    error: validation_error
+                    message: Product ID must be a valid UUID format
         '404':
           description: Product not found
           content:
@@ -611,6 +644,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                serverError:
+                  summary: Internal server error
+                  value:
+                    error: internal_server_error
+                    message: An unexpected error occurred on the server
 
   /cart:
     get:
@@ -665,12 +704,24 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                unauthorized:
+                  summary: Authentication required
+                  value:
+                    error: unauthorized
+                    message: Authentication token is required
         '500':
           description: Internal server error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                serverError:
+                  summary: Internal server error
+                  value:
+                    error: internal_server_error
+                    message: An unexpected error occurred on the server
 
   /cart/items:
     post:
@@ -737,18 +788,36 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                unauthorized:
+                  summary: Authentication required
+                  value:
+                    error: unauthorized
+                    message: Authentication token is required
         '404':
           description: Product not found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                notFound:
+                  summary: Product not found
+                  value:
+                    error: not_found
+                    message: Product with the specified ID does not exist
         '500':
           description: Internal server error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                serverError:
+                  summary: Internal server error
+                  value:
+                    error: internal_server_error
+                    message: An unexpected error occurred on the server
 
   /checkout:
     post:
@@ -816,12 +885,24 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                unauthorized:
+                  summary: Authentication required
+                  value:
+                    error: unauthorized
+                    message: Authentication token is required
         '404':
           description: Address or payment method not found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                notFound:
+                  summary: Address or payment method not found
+                  value:
+                    error: not_found
+                    message: The specified address or payment method does not exist
         '422':
           description: Payment processing failed
           content:
@@ -840,6 +921,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                serverError:
+                  summary: Internal server error
+                  value:
+                    error: internal_server_error
+                    message: An unexpected error occurred on the server
 
   /orders:
     get:
@@ -918,12 +1005,24 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                unauthorized:
+                  summary: Authentication required
+                  value:
+                    error: unauthorized
+                    message: Authentication token is required
         '500':
           description: Internal server error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                serverError:
+                  summary: Internal server error
+                  value:
+                    error: internal_server_error
+                    message: An unexpected error occurred on the server
 
   /orders/{orderId}:
     get:
@@ -983,6 +1082,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                unauthorized:
+                  summary: Authentication required
+                  value:
+                    error: unauthorized
+                    message: Authentication token is required
         '403':
           description: Forbidden - Not your order
           content:
@@ -1001,12 +1106,24 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                notFound:
+                  summary: Order not found
+                  value:
+                    error: not_found
+                    message: Order with the specified ID does not exist
         '500':
           description: Internal server error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                serverError:
+                  summary: Internal server error
+                  value:
+                    error: internal_server_error
+                    message: An unexpected error occurred on the server
 
   /addresses:
     get:
@@ -1051,12 +1168,24 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                unauthorized:
+                  summary: Authentication required
+                  value:
+                    error: unauthorized
+                    message: Authentication token is required
         '500':
           description: Internal server error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                serverError:
+                  summary: Internal server error
+                  value:
+                    error: internal_server_error
+                    message: An unexpected error occurred on the server
 
     post:
       tags:
@@ -1129,9 +1258,21 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                unauthorized:
+                  summary: Authentication required
+                  value:
+                    error: unauthorized
+                    message: Authentication token is required
         '500':
           description: Internal server error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                serverError:
+                  summary: Internal server error
+                  value:
+                    error: internal_server_error
+                    message: An unexpected error occurred on the server
